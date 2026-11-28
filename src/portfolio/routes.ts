@@ -69,10 +69,4 @@ export const privacyPage = {
   The homepage spotlights a single project; every project stays on /projects/all.
   Matched by title because Sanity projects have no slug field.
 */
-export const homeProjectTitle = "Flock";
-
-export function selectHomeProjects<T extends { title: string }>(projects: T[]) {
-  return projects.filter(({ title }) => title === homeProjectTitle);
-}
-
 export const portfolioPages = [homePage, ...portfolioSections, projectsArchivePage, privacyPage];

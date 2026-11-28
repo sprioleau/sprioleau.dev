@@ -16,7 +16,6 @@ export default function HomePage() {
         <PortfolioSection
           key={section.slug}
           section={section}
-          isHome
         />
       ))}
     </>

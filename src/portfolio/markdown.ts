@@ -23,7 +23,6 @@ import {
   portfolioSections,
   privacyPage,
   projectsArchivePage,
-  selectHomeProjects,
   SITE_URL,
 } from "./routes";
 
@@ -96,9 +95,8 @@ function projectLinks(links: LinksObject | undefined) {
     .join(" · ");
 }
 
-async function renderWork(headingPrefix: string, isHome = false) {
-  const featuredProjects = await client.fetch<Project[]>(queries.featuredProjects);
-  const projects = isHome ? selectHomeProjects(featuredProjects) : featuredProjects;
+async function renderWork(headingPrefix: string) {
+  const projects = await client.fetch<Project[]>(queries.featuredProjects);
   return document(
     ...projects.map(({ title, description, tags, links, mainImage }) =>
       document(
@@ -172,7 +170,7 @@ async function renderHome() {
   const [hero, sections, footer] = await Promise.all([
     renderHero(),
     Promise.all(
-      portfolioSections.map(async ({ slug, title }) => document(`## ${title}`, await renderSections[slug]("###", true)))
+      portfolioSections.map(async ({ slug, title }) => document(`## ${title}`, await renderSections[slug]("###")))
     ),
     client.fetch<FooterData>(queries.footer),
   ]);
