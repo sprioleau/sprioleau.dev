@@ -23,10 +23,10 @@ const keywords = [
 
 const socialImages = [
   {
-    url: "/images/sprioleau-social-card-2026-07.png",
-    width: 1200,
-    height: 628,
-    alt: fullName,
+    url: "/images/sprioleau-social-card-2026-11.png",
+    width: 2400,
+    height: 1260,
+    alt: `${fullName}, Staff AI Product Engineer`,
   },
 ];
 

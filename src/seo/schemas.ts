@@ -2,7 +2,7 @@ import { capabilityGroups } from "@/portfolio/profile";
 import { homePage, portfolioOwner, SITE_URL } from "@/portfolio/routes";
 
 /* Existing social card served from /public; no new assets. */
-const socialImagePath = "/images/sprioleau-social-card-2026-07.png";
+const socialImagePath = "/images/sprioleau-social-card-2026-11.png";
 
 export const personSchema = {
   "@context": "https://schema.org",
