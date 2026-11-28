@@ -1,3 +1,4 @@
+import { getCareerExperience } from "@/portfolio/profile";
 import { client, queries } from "@/libs/sanity";
 import { type Experience } from "@/schemas/types";
 import formatJobDates from "@/utils/formatJobDates";
@@ -34,6 +35,7 @@ function ExperienceDetails({ experience, headingLevel }: { experience: Experienc
         </Heading>
         <p className="tab-list__dates">{formatJobDates(fromDate, toDate, currentlyInRole)}</p>
       </header>
+      {experience.summary && <p>{experience.summary}</p>}
       <ul className="tab-list__work-list">
         {workHighlights?.map(({ _key, children, markDefs }) => (
           <li key={_key} className="tab-list__work-list-item">
@@ -48,7 +50,7 @@ function ExperienceDetails({ experience, headingLevel }: { experience: Experienc
 }
 
 export default async function ExperienceSlider({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
-  const experience = await client.fetch<Experience[]>(queries.experience);
+  const experience = getCareerExperience(await client.fetch<Experience[]>(queries.experience));
 
   if (!experience.length) return null;
 

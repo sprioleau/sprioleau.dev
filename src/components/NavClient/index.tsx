@@ -37,16 +37,6 @@ export default function NavClient({ navLinks }: Props) {
     };
   }, [isExpanded]);
 
-  function handleSectionClick(event: MouseEvent<HTMLAnchorElement>, slug: string) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-    close();
-    if (!isHomePage || !document.getElementById(slug)) return;
-
-    event.preventDefault();
-    window.location.assign(`#${slug}`);
-  }
-
   function handleLogoClick(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
@@ -87,23 +77,22 @@ export default function NavClient({ navLinks }: Props) {
               <ul className="nav__links">
                 {navLinks.map(({ _id, navLabel, sectionSlug }) => {
                   const sectionPage = portfolioSections.find(({ slug }) => slug === sectionSlug);
-                  const href = sectionPage?.path ?? `/#${sectionSlug}`;
+                  const href = isHomePage ? `/#${sectionSlug}` : sectionPage?.path ?? `/#${sectionSlug}`;
 
                   return (
                     <li
                       className="nav__link"
                       key={_id}
                     >
-                      <Link
+                      <a
                         href={href}
-                        prefetch={false}
                         aria-current={pathname === href ? "page" : undefined}
                         className="nav__link__link shadow-link"
                         data-title={navLabel}
-                        onClick={(event) => handleSectionClick(event, sectionSlug)}
+                        onClick={close}
                       >
                         {navLabel}
-                      </Link>
+                      </a>
                     </li>
                   );
                 })}

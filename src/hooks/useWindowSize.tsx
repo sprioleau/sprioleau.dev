@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 type Breakpoints = {
   sm: number;
@@ -14,10 +14,7 @@ export const breakpoints: Breakpoints = {
   lg: 1200,
 };
 
-function getBreakPoint(
-  windowWidth: number | undefined,
-  breakpoints: Breakpoints
-) {
+function getBreakPoint(windowWidth: number | undefined, breakpoints: Breakpoints) {
   if (!windowWidth) return "xlg";
   if (windowWidth < breakpoints.sm) return "sm";
   if (windowWidth < breakpoints.md) return "md";
@@ -25,32 +22,22 @@ function getBreakPoint(
   return "xlg";
 }
 
-const useWindowSize = () => {
-  const [hasMounted, setHasMounted] = useState(false);
-  const [windowSize, setWindowSize] = useState(
-    hasMounted ? window?.innerWidth : undefined
-  );
-  const [breakpoint, setBreakpoint] = useState("");
+function subscribe(onChange: () => void) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+}
 
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
+function getWindowWidth() {
+  return window.innerWidth;
+}
 
-  useEffect(() => {
-    function setSize() {
-      setWindowSize(window.innerWidth);
-      setBreakpoint(getBreakPoint(window?.innerWidth, breakpoints));
-    }
+function getServerWindowWidth(): undefined {
+  return undefined;
+}
 
-    if (hasMounted) {
-      setSize();
-      window.addEventListener("resize", setSize);
-    }
-
-    return () => window.removeEventListener("resize", setSize);
-  }, [setWindowSize, hasMounted]);
+export default function useWindowSize() {
+  const windowSize = useSyncExternalStore(subscribe, getWindowWidth, getServerWindowWidth);
+  const breakpoint = windowSize === undefined ? "" : getBreakPoint(windowSize, breakpoints);
 
   return { windowSize, breakpoint };
-};
-
-export default useWindowSize;
+}

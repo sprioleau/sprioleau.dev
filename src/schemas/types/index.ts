@@ -113,7 +113,8 @@ type WorkHighlight = {
   KeyAndType;
 
 type Employer = {
-  logo: ImageAsset;
+  logo?: ImageAsset;
+  localLogoSrc?: string;
   alt: string;
   publishedAt: string;
   webAddress: string;
@@ -127,6 +128,7 @@ export type Experience = {
   currentlyInRole: boolean;
   jobType: JobType;
   workHighlights: WorkHighlight[];
+  summary?: string;
   publishedAt: string;
   fromDate: string;
   toDate?: string;

@@ -1,7 +1,7 @@
 @use "../../styles/utils/mixins";
 
 .about {
-  &__main-content {
+  &__overview {
     display: flex;
     align-items: center;
     gap: 2em;
@@ -14,6 +14,9 @@
 
   &__image {
     --rotation-deg: -3;
+    position: sticky;
+    top: calc(var(--nav-height) + 1.5rem);
+    align-self: flex-start;
     @include mixins.transition;
     transition-property: transform;
     aspect-ratio: 1 / 1;
@@ -48,8 +51,12 @@
   .about {
     margin-right: 0;
 
-    &__main-content {
+    &__overview {
       flex-direction: column;
+    }
+
+    &__image {
+      position: static;
     }
 
     &__bio {

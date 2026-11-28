@@ -1,7 +1,9 @@
+import { professionalSummary } from "./profile";
+
 export const SITE_URL = "https://www.sprioleau.dev";
 export const portfolioOwner = {
   name: "San'Quan Prioleau",
-  jobTitle: "Staff Software Engineer",
+  jobTitle: "Staff AI Product Engineer",
   gitHubUrl: "https://github.com/sprioleau",
   linkedInUrl: "https://www.linkedin.com/in/sanquanprioleau/",
 } as const;
@@ -11,7 +13,8 @@ export const aboutPage = {
   path: "/about",
   label: "About",
   title: "My Story",
-  description: "Meet San'Quan Prioleau, an Atlanta-based software engineer with a background in visual design.",
+  description:
+    "Meet San'Quan Prioleau, a Staff AI Product Engineer building AI agents and AI products with a background in visual design.",
 } as const;
 
 export const experiencePage = {
@@ -19,7 +22,8 @@ export const experiencePage = {
   path: "/experience",
   label: "Experience",
   title: "Experience",
-  description: "Explore San'Quan Prioleau's software engineering roles, work highlights, and career history.",
+  description:
+    "Explore San'Quan Prioleau's AI product engineering work at Mailchimp and career in software, visual design, and engineering.",
 } as const;
 
 export const workPage = {
@@ -43,9 +47,8 @@ export const portfolioSections = [aboutPage, experiencePage, workPage, contactPa
 export const homePage = {
   path: "/",
   label: "Home",
-  title: `${portfolioOwner.name} - ${portfolioOwner.jobTitle}`,
-  description:
-    "Portfolio of San'Quan Prioleau, a Staff Software Engineer in Atlanta with a background in visual design.",
+  title: `${portfolioOwner.name} | Staff AI Product Engineer | AI Agents`,
+  description: professionalSummary,
 } as const;
 
 export const projectsArchivePage = {
@@ -61,5 +64,15 @@ export const privacyPage = {
   title: "Privacy",
   description: "Learn how sprioleau.dev handles site analytics, claps, and contact information.",
 } as const;
+
+/*
+  The homepage spotlights a single project; every project stays on /projects/all.
+  Matched by title because Sanity projects have no slug field.
+*/
+export const homeProjectTitle = "Flock";
+
+export function selectHomeProjects<T extends { title: string }>(projects: T[]) {
+  return projects.filter(({ title }) => title === homeProjectTitle);
+}
 
 export const portfolioPages = [homePage, ...portfolioSections, projectsArchivePage, privacyPage];

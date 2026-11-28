@@ -18,6 +18,10 @@
   }
 
   &.section {
+    /*
+      Give the final anchor enough document height to reach the navigation offset.
+    */
+    min-height: calc(100dvh - var(--nav-height));
     padding-bottom: 0;
   }
 

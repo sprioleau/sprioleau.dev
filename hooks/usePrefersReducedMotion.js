@@ -1,27 +1,26 @@
-// Reference: https://www.joshwcomeau.com/react/prefers-reduced-motion/
+"use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-const QUERY = "(prefers-reduced-motion: no-preference)";
+const QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribe(onChange) {
+  const mediaQuery = window.matchMedia(QUERY);
+  mediaQuery.addEventListener("change", onChange);
+  return () => mediaQuery.removeEventListener("change", onChange);
+}
+
+function getShouldReduceMotion() {
+  return window.matchMedia(QUERY).matches;
+}
+
+function getServerShouldReduceMotion() {
+  /*
+    Avoid animations until the browser preference is available.
+  */
+  return true;
+}
 
 export default function usePrefersReducedMotion() {
-  // Default to no-animations, since we don't know what the
-  // user's preference is on the server.
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const mediaQueryList = window.matchMedia(QUERY);
-    // Set the true initial value, now that we're on the client:
-    setPrefersReducedMotion(!window.matchMedia(QUERY).matches);
-
-    // Register our event listener
-    const listener = (event) => {
-      setPrefersReducedMotion(!event.matches);
-    };
-
-    mediaQueryList.addEventListener("change", listener);
-    return () => mediaQueryList.removeEventListener("change", listener);
-  }, []);
-
-  return prefersReducedMotion;
+  return useSyncExternalStore(subscribe, getShouldReduceMotion, getServerShouldReduceMotion);
 }

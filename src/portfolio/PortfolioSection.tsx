@@ -15,7 +15,15 @@ const sectionContent = {
   contact: Contact,
 };
 
-export default function PortfolioSection({ section, headingLevel = 2 }: { section: Section; headingLevel?: 1 | 2 }) {
+export default function PortfolioSection({
+  section,
+  headingLevel = 2,
+  isHome = false,
+}: {
+  section: Section;
+  headingLevel?: 1 | 2;
+  isHome?: boolean;
+}) {
   const Content = sectionContent[section.slug];
 
   return (
@@ -24,7 +32,10 @@ export default function PortfolioSection({ section, headingLevel = 2 }: { sectio
       sectionTitle={section.title}
       headingLevel={headingLevel}
     >
-      <Content headingLevel={headingLevel === 1 ? 2 : 3} />
+      <Content
+        headingLevel={headingLevel === 1 ? 2 : 3}
+        isHome={isHome}
+      />
     </PageSectionLayout>
   );
 }

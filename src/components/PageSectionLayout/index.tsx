@@ -34,6 +34,7 @@ export default function PageSectionLayout({
         {headingLevel === 1 && <BackButton title="Back to homepage" />}
         <SectionHeader
           id={headingId}
+          sectionHref={sectionId ? `/#${sectionId}` : undefined}
           headingLevel={headingLevel}
           sectionTitle={sectionTitle}
           shouldCenter={shouldCenter}

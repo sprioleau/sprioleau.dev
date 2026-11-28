@@ -4,7 +4,7 @@
 
 # Personal Website of San'Quan Prioleau
 
-San'Quan Prioleau is a Staff Software Engineer with an eye for good design, who loves combining ideas to create new things.
+San'Quan Prioleau is a Staff AI Product Engineer building production AI agents and human/agent collaboration, with a background in visual design.
 
 ## 🔗 Links
 
@@ -22,17 +22,34 @@ Clone this repo
 git clone https://github.com/sprioleau/sprioleau.dev.git
 ```
 
-Install via npm
+Install with the pinned pnpm version
 
 ```bash
-npm install
+corepack pnpm install
 ```
 
-Run developemnt server
+Run the development server
 
 ```bash
-npm run dev
+corepack pnpm dev
 ```
+
+## Content and verification
+
+- Sanity supplies the manually maintained hero, headshot, project order and content, contact details, and earlier career highlights.
+- `src/portfolio/profile.ts` is the versioned public biography, capability, education, Mailchimp accomplishment, and employment-date source. HTML and Markdown consume the same content. Changes here do not mutate the live CMS.
+- `src/portfolio/routes.ts` and `src/seo/` supply page metadata and structured data. Keep professional summaries consistent with the Sanity hero.
+- `/llms.txt`, `/llms-full.txt`, `.md` aliases, and Markdown content negotiation are generated at request time. Do not edit generated responses.
+- The July 2026 resume remains unchanged for the separate resume update.
+
+For an optimized local preview:
+
+```bash
+corepack pnpm build
+corepack pnpm start --port 3100
+```
+
+Open [localhost:3100](http://localhost:3100). Check with `corepack pnpm lint` and `corepack pnpm exec tsc --noEmit`. There is no existing automated unit-test suite or test script. Browser and benchmark results are recorded in [the portfolio validation report](docs/portfolio-update-validation.md).
 
 ## 🛠 Built With
 

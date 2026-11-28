@@ -47,7 +47,7 @@
 
   &__vocation {
     color: var(--ui-text);
-    font-size: calc(0.6 * var(--h1));
+    font-size: calc(0.5 * var(--h1));
     font-family: var(--font-ss);
     font-weight: var(--font-weight-light);
     margin-bottom: 1.25rem;
@@ -58,6 +58,7 @@
     font-size: clamp(0.9rem, 3vw, 1.1rem);
     color: var(--ui-text);
     line-height: 2;
+    max-width: 650px;
   }
 
   &__cta-button {

@@ -8,6 +8,15 @@ export default function TabLabel({ experience }: { experience: Experience }) {
 
   return (
     <>
+      {employer?.localLogoSrc && (
+        <Image
+          src={employer.localLogoSrc}
+          alt=""
+          width={24}
+          height={24}
+          className="tab-list__employer-logo tab-list__employer-logo--local"
+        />
+      )}
       {employer?.logo && (
         <Image
           src={urlFor(employer.logo).width(24).height(24).fit("scale").auto("format").url()}

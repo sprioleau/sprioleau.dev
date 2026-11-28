@@ -28,24 +28,35 @@
       color: var(--ui-accent-1);
     }
 
-    &::after {
-      --opacity: 0;
-      @include mixins.transition;
-      content: "#";
-      position: absolute;
-      top: 55%;
-      left: -1.5rem;
-      font-size: 1.25em;
-      font-weight: 500;
-      color: rgba(var(--ui-text-rgb), 0.5);
-      transform: translate(-50%, -50%);
-      opacity: var(--opacity);
+    @include mixins.hover-wrapper {
+      &:hover .section-header__anchor {
+        --opacity: 1;
+      }
+    }
+  }
+
+  /* Clickable "#" that links to the section's homepage hash, e.g. /#about */
+  &__anchor {
+    --opacity: 0;
+    @include mixins.transition;
+    position: absolute;
+    top: 55%;
+    left: -1.5rem;
+    font-size: 1.25em;
+    font-weight: 500;
+    color: rgba(var(--ui-text-rgb), 0.5);
+    text-decoration: none;
+    transform: translate(-50%, -50%);
+    opacity: var(--opacity);
+
+    &:focus-visible {
+      --opacity: 1;
     }
 
     @include mixins.hover-wrapper {
-      &:hover::after,
-      &:focus::after {
+      &:hover {
         --opacity: 1;
+        color: var(--ui-accent-1);
       }
     }
   }

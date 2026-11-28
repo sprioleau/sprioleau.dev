@@ -58,6 +58,12 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 h1,
 .h1 {
   font-weight: var(--font-weight-regular);
@@ -191,7 +197,7 @@ em {
   display: flex;
   align-items: center;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
 
   &::before {
     content: "";

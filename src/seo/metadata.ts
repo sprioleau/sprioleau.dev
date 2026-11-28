@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
-import { homePage, portfolioOwner, SITE_URL } from "@/portfolio/routes";
+import { portfolioOwner, SITE_URL } from "@/portfolio/routes";
 
 const fullName = portfolioOwner.name;
 const keywords = [
@@ -9,7 +9,10 @@ const keywords = [
   "Work",
   "Projects",
   "Web Development",
-  "Frontend Engineer",
+  "AI Product Engineering",
+  "AI Agents",
+  "Agent Orchestration",
+  "Human/Agent Collaboration",
   "Software Engineer",
   "Full-Stack",
   "Full-Stack Engineer",
@@ -73,7 +76,7 @@ export function getPortfolioMetadata({
       title: pageTitle,
       description,
       url,
-      siteName: homePage.title,
+      siteName: fullName,
       locale: "en_US",
       type: "website",
       images: socialImages,

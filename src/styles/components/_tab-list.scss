@@ -10,7 +10,12 @@
 
   &__labels {
     flex: 0 0 var(--tab-list-width);
+    /* Never let label content widen the column and squeeze the panels */
+    min-width: 0;
+    max-width: var(--tab-list-width);
     align-self: flex-start;
+    position: sticky;
+    top: calc(var(--nav-height) + 1.5rem);
     font-size: 0.85rem;
     letter-spacing: 0.5px;
     border-left: var(--indicator-width) solid rgba(var(--ui-text-rgb), 0.25);
@@ -32,6 +37,10 @@
     display: flex;
     align-items: center;
     gap: 1em;
+
+    > * {
+      @include mixins.transition;
+    }
 
     &[aria-selected="true"] {
       color: var(--ui-text-hover);
@@ -55,13 +64,24 @@
         @include mixins.cursor-pointer;
         background-color: rgba(var(--ui-text-hover-rgb), 0.1);
         color: var(--ui-text-hover);
-        padding-left: 2rem;
+
+        /* Shift the contents, not the box, so the hover never changes layout */
+        > * {
+          transform: translateX(calc(2rem - 1.25em));
+        }
       }
     }
   }
 
   &__employer-logo {
     filter: invert(0.9);
+
+    /* Local logo is already white: skip the invert and match its resulting ~90% light tone */
+    &--local {
+      filter: none;
+      opacity: 0.9;
+      object-fit: contain;
+    }
   }
 
   &__sublabel {
@@ -171,6 +191,7 @@
     padding-left: 0.5em;
 
     &__labels {
+      position: static;
       display: flex;
       flex: auto;
       width: 100%;

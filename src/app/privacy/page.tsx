@@ -9,13 +9,13 @@ export const dynamic = "force-dynamic";
 export default function PrivacyPage() {
   return (
     <PageSectionLayout sectionId="privacy" sectionTitle="Privacy" headingLevel={1}>
-      <p>{privacyIntro}</p>
+      <p className="privacy__intro">{privacyIntro}</p>
       {privacySections.map(({ heading, paragraphs, links }) => (
-        <section key={heading}>
-          <h2>{heading}</h2>
+        <section key={heading} className="privacy__section">
+          <h2 className="privacy__heading">{heading}</h2>
           {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           {links && (
-            <ul>
+            <ul className="privacy__links">
               {links.map(({ label, href }) => (
                 <li key={href}><a className="a" href={href}>{label}</a></li>
               ))}

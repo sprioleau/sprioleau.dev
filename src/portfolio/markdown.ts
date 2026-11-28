@@ -12,8 +12,8 @@ import type {
   Project,
   SiteDetails,
 } from "@/schemas/types";
+import { capabilityGroups, education, getBiographyBlocks, getCareerExperience } from "./profile";
 import formatIsoDate from "@/utils/formatIsoDate";
-import { contactParagraphs } from "./contact";
 import { markdownPath } from "./markdown-path";
 import { privacyIntro, privacySections } from "./privacy";
 import {
@@ -23,6 +23,7 @@ import {
   portfolioSections,
   privacyPage,
   projectsArchivePage,
+  selectHomeProjects,
   SITE_URL,
 } from "./routes";
 
@@ -51,21 +52,29 @@ async function renderHero() {
   return document(`# ${heading}`, `**${subHeading}**`, richText(brief), link(cta.label, `/#${cta.linkTarget}`));
 }
 
-async function renderAbout() {
-  const { body, mainImage } = await client.fetch<AboutData>(queries.about);
+async function renderAbout(headingPrefix: string) {
+  const { mainImage } = await client.fetch<AboutData>(queries.about);
+  const body = getBiographyBlocks();
   const image = mainImage && urlFor(mainImage).width(350).height(350).format("webp").url();
-  return document(richText(body), image ? `![${portfolioOwner.name} headshot](<${image}>)` : undefined);
+  return document(
+    richText(body),
+    image ? `![${portfolioOwner.name} headshot](<${image}>)` : undefined,
+    ...capabilityGroups.map(({ title, skills }) => document(`${headingPrefix} ${title}`, skills.join(", "))),
+    `${headingPrefix} Education`,
+    ...education.map(({ institution, detail }) => `- ${institution}: ${detail}`)
+  );
 }
 
 async function renderExperience(headingPrefix: string) {
-  const experience = await client.fetch<Experience[]>(queries.experience);
+  const experience = getCareerExperience(await client.fetch<Experience[]>(queries.experience));
   return document(
-    ...experience.map(({ jobTitle, employer, fromDate, toDate, currentlyInRole, workHighlights }) => {
+    ...experience.map(({ jobTitle, employer, fromDate, toDate, currentlyInRole, workHighlights, summary }) => {
       const employerName = employer?.webAddress ? link(employer.name, employer.webAddress) : employer?.name;
       const dates = [formatIsoDate(fromDate), toDate ? formatIsoDate(toDate) : currentlyInRole ? "Present" : null];
       return document(
         `${headingPrefix} ${[jobTitle, employerName].filter(Boolean).join(" at ")}`,
         dates.filter(Boolean).join(" – "),
+        summary,
         richText(workHighlights)
       );
     })
@@ -87,8 +96,9 @@ function projectLinks(links: LinksObject | undefined) {
     .join(" · ");
 }
 
-async function renderWork(headingPrefix: string) {
-  const projects = await client.fetch<Project[]>(queries.featuredProjects);
+async function renderWork(headingPrefix: string, isHome = false) {
+  const featuredProjects = await client.fetch<Project[]>(queries.featuredProjects);
+  const projects = isHome ? selectHomeProjects(featuredProjects) : featuredProjects;
   return document(
     ...projects.map(({ title, description, tags, links, mainImage }) =>
       document(
@@ -105,13 +115,12 @@ async function renderWork(headingPrefix: string) {
   );
 }
 
-async function renderContact(headingPrefix: string) {
+async function renderContact() {
   const [{ email, overline }, { creator, meta }] = await Promise.all([
     client.fetch<ContactData>(queries.contact),
     client.fetch<SiteDetails>(queries.siteDetails),
   ]);
   return document(
-    ...(headingPrefix === "##" ? contactParagraphs : []),
     overline,
     link(email, `mailto:${email}`),
     [
@@ -163,7 +172,7 @@ async function renderHome() {
   const [hero, sections, footer] = await Promise.all([
     renderHero(),
     Promise.all(
-      portfolioSections.map(async ({ slug, title }) => document(`## ${title}`, await renderSections[slug]("###")))
+      portfolioSections.map(async ({ slug, title }) => document(`## ${title}`, await renderSections[slug]("###", true)))
     ),
     client.fetch<FooterData>(queries.footer),
   ]);
@@ -179,10 +188,13 @@ export async function renderPortfolioMarkdown(path: string) {
   return null;
 }
 
-export function renderLlmsIndex() {
+export async function renderLlmsIndex() {
+  const { subHeading, brief } = await client.fetch<HeroData>(queries.hero);
   return document(
     `# ${portfolioOwner.name}`,
     `> ${homePage.description}`,
+    `**${subHeading}**`,
+    richText(brief),
     "## When to use this site",
     "Use this portfolio when evaluating San’Quan Prioleau for software engineering roles or collaborations. Read Experience for roles, employers, dates, and work highlights. Read Selected Work and All Projects for examples, technologies, repositories, and live demos. Use Contact for the public email address and professional profiles.",
     "## Portfolio",
