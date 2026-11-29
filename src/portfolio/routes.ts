@@ -65,8 +65,4 @@ export const privacyPage = {
   description: "Learn how sprioleau.dev handles site analytics, claps, and contact information.",
 } as const;
 
-/*
-  The homepage spotlights a single project; every project stays on /projects/all.
-  Matched by title because Sanity projects have no slug field.
-*/
 export const portfolioPages = [homePage, ...portfolioSections, projectsArchivePage, privacyPage];

@@ -5,7 +5,7 @@ import type { BodyContent, Experience } from "@/schemas/types";
   Sanity remains the source for the hero, imagery, projects, and earlier role highlights.
 */
 export const professionalSummary =
-  "Staff AI Product Engineer building production AI agents and the product experiences around them, with a background in visual design and 7+ years shipping customer-facing products across email, fintech and higher education.";
+  "Staff AI Product Engineer in Atlanta, GA, building production AI agents and the product experiences around them, with a background in visual design and 7+ years shipping customer-facing products across email, fintech and higher education.";
 
 export const biography = [
   "I'm a Staff AI Product Engineer with a background in visual design. I love building products that make complex technology feel simple.",
@@ -32,7 +32,6 @@ export const capabilityGroups = [
       "Multi-Agent Orchestration",
       "Long-Horizon Agent Workflows",
       "Tool Calling & Agent Skills",
-      "AI Evaluation & LLM-as-a-Judge",
       "Deterministic Validation",
       "Model Context Protocol (MCP)",
       "Claude Code",
