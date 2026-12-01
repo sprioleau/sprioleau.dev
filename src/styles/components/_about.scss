@@ -1,4 +1,4 @@
-@use "../../styles/utils/mixins";
+@use "../utils/mixins";
 
 .about {
   &__overview {
@@ -13,29 +13,16 @@
   }
 
   &__image {
-    --rotation-deg: -3;
     position: sticky;
     top: calc(var(--nav-height) + 1.5rem);
     align-self: flex-start;
-    @include mixins.transition;
-    transition-property: transform;
     aspect-ratio: 1 / 1;
-    object-fit: contain;
+    object-fit: cover;
     height: auto;
     max-width: 100%;
-    border-radius: 1em;
+    border-radius: 2px;
     margin: 0 auto;
-    transform: rotate(calc(1deg * var(--rotation-deg)));
-
-    @include mixins.sm {
-      --rotation-deg: 0;
-    }
-
-    @include mixins.hover-wrapper {
-      &:hover {
-        --rotation-deg: 0;
-      }
-    }
+    filter: grayscale(100%);
   }
 
   &__bio-text {
@@ -61,12 +48,6 @@
 
     &__bio {
       @include mixins.center;
-    }
-
-    &__image {
-      &::after {
-        top: 50%;
-      }
     }
   }
 }

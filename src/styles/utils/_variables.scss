@@ -1,49 +1,40 @@
-@use "sass:color";
-
-@function get-rgb($color) {
-  // color.channel($color, "red", $space: rgb)
-  @return #{color.channel($color, "red", $space: rgb)}, #{color.channel($color, "green", $space: rgb)},
-    #{color.channel($color, "blue", $space: rgb)};
-}
-
+// Two-color system: every color on the site derives from --bg and --ink,
+// inverted between light and dark modes. No third hue — see the Minimal
+// Redesign Spec (D1): lines, washes and states are ink at reduced opacity.
 :root {
-  $ui-bg: #16032c;
-  $ui-bg-light: rgb(36, 4, 69);
-  --ui-bg: #{$ui-bg};
-  --ui-bg-rgb: #{get-rgb($ui-bg)};
-  --ui-bg-light: #{$ui-bg-light};
-  --ui-bg-light-rgb: #{get-rgb($ui-bg-light)};
+  --bg: #fafaf7;
+  --ink: #111110;
 
-  $ui-bg-hover: color.adjust(color.adjust($ui-bg, $saturation: 10%, $space: hsl), $lightness: 10%, $space: hsl);
-  --ui-bg-hover: #{$ui-bg-hover};
-  --ui-bg-hover-rgb: #{get-rgb($ui-bg-hover)};
+  // Ink-derived roles (documented opacity derivations per the spec contract)
+  --muted: color-mix(in srgb, var(--ink) 62%, transparent);
+  --faint: color-mix(in srgb, var(--ink) 40%, transparent);
+  --line: color-mix(in srgb, var(--ink) 15%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 35%, transparent);
+  --wash: color-mix(in srgb, var(--ink) 6%, transparent);
+  --wash-strong: color-mix(in srgb, var(--ink) 10%, transparent);
 
-  $ui-text: color.adjust(color.adjust($ui-bg, $saturation: -75%, $space: hsl), $lightness: 60%, $space: hsl);
-  --ui-text: #{$ui-text};
-  --ui-text-rgb: #{get-rgb($ui-text)};
-
-  $ui-text-hover: #f8f8f8;
-  --ui-text-hover: #{$ui-text-hover};
-  --ui-text-hover-rgb: #{get-rgb($ui-text-hover)};
-
-  $ui-accent-1: #ffc400;
-  --ui-accent-1: #{$ui-accent-1};
-  --ui-accent-1-rgb: #{get-rgb($ui-accent-1)};
-
+  // Layout
   --container-x-padding: 2rem;
-  --max-width: 900px;
-  --nav-padding: 1.5rem;
-  --nav-logo-height: 3.5rem;
+  --max-width: 72ch;
+  --nav-padding: 1.25rem;
+  --nav-logo-height: 2.75rem;
   --nav-height: calc(var(--nav-logo-height) + 2 * var(--nav-padding));
   --tab-list-width: 285px;
   --tab-list-gap: 2rem;
-  --section-x-padding: clamp(2.5rem, 5vw, 6rem);
+  --section-x-padding: clamp(1.5rem, 5vw, 6rem);
   --section-y-padding: clamp(4.5rem, 5vw, 6rem);
-  --h1: clamp(2rem, 0.11rem + 6.55vw, 4rem);
-  --h2: clamp(1.25rem, 1.1rem + 3vw, 2.25rem);
-  --h3: clamp(1.125rem, 1.8rem + 3vw, 1.25rem);
+  --rule-width: 1px;
+
+  // Type scale — the hero statement is the largest element on the page
+  --h1: clamp(2.75rem, 1.6rem + 5.2vw, 5rem);
+  --h2: clamp(1.5rem, 1.2rem + 1.6vw, 2.25rem);
+  --h3: clamp(1.125rem, 1.05rem + 0.4vw, 1.25rem);
   --curve: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --p-max-width: 500px;
+  --p-max-width: 65ch;
   --gutter-width: 3.5rem;
-  --accent-line-width: 2px;
+}
+
+[data-theme="dark"] {
+  --bg: #101012;
+  --ink: #edece8;
 }

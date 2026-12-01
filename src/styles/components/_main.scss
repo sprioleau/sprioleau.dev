@@ -1,17 +1,14 @@
-@use "../utils/mixins";
-
+// Single centered column — the page grammar from the spec (D3)
 .main {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
   display: block;
-  max-width: calc(var(--max-width) + var(--section-x-padding));
-  margin-top: var(--nav-height);
-  scroll-margin-top: var(--nav-height);
   width: 100%;
+  max-width: calc(var(--max-width) + 2 * var(--container-x-padding));
+  margin-top: var(--nav-height);
+  margin-inline: auto;
+  scroll-margin-top: var(--nav-height);
+}
 
-  @include mixins.mq(1050px) {
-    padding-left: var(--gutter-width);
-  }
+.main > .section,
+.main > * > .section {
+  padding-inline: var(--container-x-padding);
 }

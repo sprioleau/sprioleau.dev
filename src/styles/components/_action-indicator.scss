@@ -1,19 +1,7 @@
 @use "../../styles/utils/mixins";
 
-@keyframes floating {
-  from {
-    transform: translateY(-5px);
-  }
-  to {
-    transform: translateY(3px);
-  }
-}
-
+// Static scroll cue — decorative floating motion removed per spec (D4)
 .action-indicator {
   @include mixins.transition;
-  color: var(--ui-accent-1);
-
-  svg {
-    animation: floating 0.75s ease-in-out alternate infinite;
-  }
+  color: var(--muted);
 }

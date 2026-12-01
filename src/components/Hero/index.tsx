@@ -11,20 +11,7 @@ export default async function Hero() {
     <section className="hero section">
       <div className="container">
         <header className="hero__header">
-          <div className="hero__headline-wrapper">
-            <h1
-              className="hero__headline"
-              data-alt-text="san-KWON pry-OH-low"
-            >
-              {heading}
-            </h1>
-            <span
-              className="hero__phonetic"
-              aria-hidden
-            >
-              san-KWON pry-OH-low
-            </span>
-          </div>
+          <h1 className="hero__headline">{heading}</h1>
           <h2 className="hero__vocation">{subHeading}</h2>
           {brief.map((block, index) => (
             <p

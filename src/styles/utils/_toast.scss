@@ -1,30 +1,29 @@
 @use "mixins";
 
 .Toastify {
-  &__toast-theme--dark {
-    background-color: var(--ui-bg-hover) !important;
+  &__toast {
+    background-color: var(--ink) !important;
+    color: var(--bg) !important;
     border-radius: 0 !important;
     padding: 0.5rem !important;
   }
 
   &__toast-body {
     @include mixins.ff-mono;
+    color: var(--bg) !important;
   }
 
-  &__close-button--dark {
+  &__close-button {
     padding: 0.125rem !important;
+    color: var(--bg) !important;
 
     &:hover {
       transform: none;
       background-color: transparent;
     }
-
-    &::after {
-      display: none;
-    }
   }
 
-  &__progress-bar-theme--dark {
-    background-color: var(--ui-accent-1) !important;
+  &__progress-bar {
+    background-color: var(--bg) !important;
   }
 }

@@ -10,27 +10,25 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-*,
-*:hover {
-  @include mixins.cursor-default;
-}
-
-@include mixins.hover-wrapper {
-  :focus:not(:where(main.main, section.section)) {
-    border-color: var(--ui-accent-1);
-    outline: none;
-    box-shadow: 0 0 0 var(--accent-line-width) rgba(var(--ui-accent-1-rgb), 0.8);
-    color: var(--ui-text-hover);
-  }
-}
-
 :where(main.main, section.section):focus {
   outline: none;
 }
 
+// Focus is a 2px ink outline; interactive elements only
+:focus-visible {
+  outline: var(--rule-width) solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+
+:where(a, button, [tabindex]):focus:not(:focus-visible) {
+  outline: none;
+}
+
+// Selection inverts bg/ink
 ::selection {
-  background-color: rgba(var(--ui-accent-1-rgb), 0.9);
-  color: var(--ui-bg);
+  background-color: var(--ink);
+  color: var(--bg);
 }
 
 html,
@@ -47,8 +45,8 @@ body,
 
 body {
   height: 100%;
-  background-color: var(--ui-bg);
-  color: var(--ui-text);
+  background-color: var(--bg);
+  color: var(--ink);
   counter-reset: nav-link section;
   position: relative;
   touch-action: pan-y;
@@ -66,21 +64,26 @@ html {
 
 h1,
 .h1 {
+  @include mixins.ff-display;
   font-weight: var(--font-weight-regular);
   font-size: var(--h1);
-  color: var(--ui-text-hover);
+  color: var(--ink);
+  line-height: 1.05;
 }
 
 h2 {
+  @include mixins.ff-display;
   font-size: var(--h2);
+  line-height: 1.15;
 }
 
 h3 {
+  @include mixins.ff-display;
   font-size: var(--h3);
 }
 
 p {
-  @include mixins.ff-ss;
+  @include mixins.ff-body;
   max-width: var(--p-max-width);
   line-height: 1.8;
   font-size: 1rem;
@@ -99,54 +102,15 @@ li {
 a,
 .a {
   @include mixins.transition;
-  color: var(--ui-text);
+  color: inherit;
   text-decoration: none;
-  position: relative;
-  display: inline-block;
-
-  &::before,
-  &::after {
-    @include mixins.transition(transform, 0.2s);
-    content: "";
-    position: absolute;
-  }
-
-  &::before {
-    --scaleY: 0;
-    inset: 0;
-    background-color: rgba(var(--ui-accent-1-rgb), 0.1825);
-    transform: scaleY(var(--scaleY));
-    transform-origin: bottom;
-  }
-
-  &::after {
-    --scaleX: 1;
-    background-color: var(--ui-accent-1);
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: var(--accent-line-width);
-    transform-origin: left;
-    transform: scaleX(var(--scaleX));
-  }
 
   @include mixins.hover-wrapper {
     &:hover {
-      @include mixins.cursor-pointer;
-      color: var(--ui-text-hover);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      text-decoration-thickness: 1px;
     }
-
-    &:hover::before {
-      --scaleY: 1;
-    }
-
-    &:hover::after {
-      --scaleX: 1;
-    }
-  }
-
-  &.button::after {
-    background-color: unset;
   }
 }
 
@@ -162,35 +126,15 @@ table {
   th,
   td {
     padding: 0.75rem;
-    border-bottom: 1px solid var(--ui-accent-1);
+    border-bottom: var(--rule-width) solid var(--line);
   }
 }
 
+// Emphasis stays typographic: italic, no boxes or fills
 em {
   display: inline;
-  font-style: normal;
-  margin-right: var(--accent-line-width);
-  padding: 0.125em 0.25em;
-  color: var(--ui-text-hover);
-  background:
-    linear-gradient(
-      to bottom,
-      var(--ui-accent-1) 0%,
-      var(--ui-accent-1) calc(1em / 16),
-      rgba(var(--ui-accent-1-rgb), 0.09375) calc(1em / 16),
-      rgba(var(--ui-accent-1-rgb), 0.09375) calc(100% - 1em / 16),
-      var(--ui-accent-1) calc(100% - 1em / 16),
-      var(--ui-accent-1) 100%
-    ),
-    linear-gradient(
-      to right,
-      var(--ui-accent-1) 0%,
-      var(--ui-accent-1) calc(1em / 16),
-      rgba(var(--ui-accent-1-rgb), 0.09375) calc(1em / 16),
-      rgba(var(--ui-accent-1-rgb), 0.09375) calc(100% - 1em / 16),
-      var(--ui-accent-1) calc(100% - 1em / 16),
-      var(--ui-accent-1) 100%
-    );
+  font-style: italic;
+  color: var(--ink);
 }
 
 .app {
@@ -198,13 +142,4 @@ em {
   align-items: center;
   flex-direction: column;
   overflow-x: clip;
-
-  &::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    border-top: var(--accent-line-width) solid var(--ui-accent-1);
-    pointer-events: none;
-  }
 }
