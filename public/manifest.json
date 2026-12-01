@@ -1,5 +1,5 @@
 {
-  "background_color": "#fafaf7",
+  "background_color": "#16032c",
   "description": "Staff AI Product Engineer building production AI agents and the product experiences around them, with a background in visual design and 7+ years shipping customer-facing products across email, fintech and higher education.",
   "display": "fullscreen",
   "icons": [
@@ -23,5 +23,5 @@
   "name": "San'Quan Prioleau",
   "short_name": "sprioleau.dev",
   "start_url": "/",
-  "theme_color": "#101012"
+  "theme_color": "#16032c"
 }

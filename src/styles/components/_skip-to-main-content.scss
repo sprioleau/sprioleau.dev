@@ -8,11 +8,10 @@
   display: flex;
   top: var(--nav-height);
   left: var(--section-x-padding);
-  background-color: var(--bg);
-  color: var(--ink);
-  border: var(--rule-width) solid var(--ink);
+  background-color: var(--ui-bg);
   transform: translateX(var(--translateX));
   padding: 0.5em 1em;
+  border-radius: 0.25em;
   z-index: 50;
 
   &__label {
@@ -22,5 +21,6 @@
 
   &:focus {
     --translateX: 0;
+    box-shadow: 0 0 0 0.35rem rgba(var(--ui-accent-1-rgb), 0.8);
   }
 }

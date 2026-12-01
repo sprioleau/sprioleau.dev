@@ -1,13 +1,6 @@
 import { composeClasses } from "@/utils";
-import { portfolioSections } from "@/portfolio/routes";
 import SectionHeader from "../SectionHeader";
 import BackButton from "../BackButton";
-
-// The section's position in the portfolio order drives its "01." label
-function sectionNumber(sectionId: string): number | undefined {
-  const index = portfolioSections.findIndex((section) => section.slug === sectionId);
-  return index === -1 ? undefined : index + 1;
-}
 
 type Props = {
   sectionTitle: string;
@@ -45,7 +38,6 @@ export default function PageSectionLayout({
           headingLevel={headingLevel}
           sectionTitle={sectionTitle}
           shouldCenter={shouldCenter}
-          index={sectionId ? sectionNumber(sectionId) : undefined}
         />
         <div className={sectionId ? `${sectionId}__main-content` : undefined}>{children}</div>
       </div>

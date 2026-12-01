@@ -1,36 +1,65 @@
 @use "../utils/mixins";
 
-// Buttons are 1px-outlined ink; hover inverts bg/ink (D3)
 button,
 .button {
   @include mixins.center;
-  @include mixins.ff-body;
+  @include mixins.ff-ss;
   @include mixins.transition(all, 0.2s);
   position: relative;
-  color: var(--ink);
+  color: var(--ui-accent-1);
+  border: none;
   appearance: none;
+  box-shadow: 0 5px 10px -5px rgba(var(--ui-accent-1-rgb), 0.3);
   margin: 0.5rem 0;
-  border: var(--rule-width) solid var(--ink);
-  border-radius: 2px;
+  transform: scale(1);
+  border: 1px solid var(--ui-accent-1);
   background-color: transparent;
-  letter-spacing: 0.5px;
+  letter-spacing: 0;
   font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 1px;
   white-space: nowrap;
   user-select: none;
   z-index: 1;
 
   &:not(.clap) {
-    padding: 0.9rem 1.75rem;
+    padding: 1.25rem 2rem;
+    @include mixins.styled-border;
+
+    &::after {
+      @include mixins.transition;
+    }
 
     @include mixins.hover-wrapper {
       &:hover {
-        color: var(--bg);
-        background-color: var(--ink);
+        @include mixins.cursor-pointer;
+        color: var(--ui-text-hover);
+        background-color: rgba(var(--ui-accent-1-rgb), 0.2);
+        transform: translate(-0.25rem, -0.25rem);
       }
+    }
+
+    &:active {
+      transform: translate(0.5rem, 0.5rem);
+    }
+
+    @include mixins.hover-wrapper {
+      &:hover::after {
+        transform: translate(0.75rem, 0.75rem);
+      }
+    }
+
+    &:active::after {
+      transform: translate(0, 0);
     }
 
     &:not(:last-child) {
       margin-right: 0.5rem;
+    }
+
+    &:focus {
+      outline: 0;
+      box-shadow: 0 0 0 0.15rem rgba(var(--ui-accent-1-rgb), 0.8);
     }
   }
 
@@ -49,15 +78,23 @@ button,
     border: 0;
     margin: 0;
     padding: 1rem;
-    background-color: transparent;
+    box-shadow: none;
+
+    &::after {
+      display: none;
+    }
 
     @include mixins.hover-wrapper {
       &:hover,
       &:active {
         transform: none;
         background-color: transparent;
-        color: var(--ink);
+        color: var(--ui-accent-1);
       }
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 0.15rem rgba(var(--ui-accent-1-rgb), 0.8);
     }
   }
 }
@@ -66,7 +103,7 @@ button,
   button,
   .button {
     &:not(.clap) {
-      padding: 0.8rem 1.25rem;
+      padding: 1rem 1.5rem;
     }
   }
 }

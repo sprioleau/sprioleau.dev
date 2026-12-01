@@ -1,18 +1,9 @@
 import PortableTextBlock from "../PortableTextBlock";
 import { Project } from "@/schemas/types";
+import icons from "../Icons";
+import { urlFor } from "../../libs/sanity";
 import Link from "next/link";
-
-type TextLink = { label: string; href: string };
-
-function projectLinks(links: Project["links"]): TextLink[] {
-  const { gitHubUrl, vsCodeUrl, figmaUrl, deployedUrl } = links ?? {};
-  return [
-    { label: "GitHub", href: gitHubUrl },
-    { label: "VS Code Marketplace", href: vsCodeUrl },
-    { label: "Figma", href: figmaUrl },
-    { label: "Live site", href: deployedUrl },
-  ].filter((link): link is TextLink => Boolean(link.href));
-}
+import Image from "next/image";
 
 export default function SelectedWork({
   projects,
@@ -23,22 +14,46 @@ export default function SelectedWork({
     <div className="selected-work">
       <ul className="selected-work__works">
         {projects.map(
-          ({ _id, title, tags, description, links }) => {
-            const links_ = projectLinks(links);
+          ({ _id, mainImage, title, tags, description, links }) => {
+            const { gitHubUrl, vsCodeUrl, figmaUrl, deployedUrl } = links ?? {};
+            const projectImage = mainImage && (
+              <Image
+                src={urlFor(mainImage).width(800).height(450).auto("format").url()}
+                alt=""
+                width={800}
+                height={450}
+                sizes="(max-width: 900px) 85vw, 420px"
+              />
+            );
 
             return (
               <li key={_id} className="selected-work__work">
-                <Heading className="selected-work__title">{title}</Heading>
-                <p className="selected-work__description">
-                  {description.map(({ _key, children, markDefs }) => (
-                    <PortableTextBlock
-                      key={_key}
-                      childrenContent={children}
-                      markDefs={markDefs}
-                    />
-                  ))}
-                </p>
-                {(tags || links_.length > 0) && (
+                {projectImage && (
+                  <div className="selected-work__image">
+                    {deployedUrl ? (
+                      <a
+                        href={deployedUrl}
+                        className="button selected-work__link"
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Visit ${title}`}
+                      >
+                        {projectImage}
+                      </a>
+                    ) : projectImage}
+                  </div>
+                )}
+                <div className="selected-work__details">
+                  <Heading className="selected-work__title">{title}</Heading>
+                  <p className="selected-work__description">
+                    {description.map(({ _key, children, markDefs }) => (
+                      <PortableTextBlock
+                        key={_key}
+                        childrenContent={children}
+                        markDefs={markDefs}
+                      />
+                    ))}
+                  </p>
                   <div className="selected-work__meta">
                     {tags && (
                       <ul className="selected-work__tags">
@@ -47,30 +62,69 @@ export default function SelectedWork({
                             key={tagKey}
                             className="selected-work__tag"
                           >
-                            {name}
+                            <p>{name}</p>
                           </li>
                         ))}
                       </ul>
                     )}
-                    {links_.length > 0 && (
-                      <ul className="selected-work__links">
-                        {links_.map(({ label, href }) => (
-                          <li key={label}>
+                    {(gitHubUrl || vsCodeUrl || figmaUrl || deployedUrl) && (
+                      <ul className="selected-work__icon-links">
+                        {gitHubUrl && (
+                          <li>
                             <a
-                              aria-label={`${title} – ${label}`}
-                              href={href}
+                              aria-label={`View ${title} on GitHub`}
+                              href={gitHubUrl}
                               rel="noreferrer"
-                              className="selected-work__link shadow-link"
+                              className="selected-work__icon-link shadow-link"
                               target="_blank"
                             >
-                              {label}
+                              {icons.gitHub}
                             </a>
                           </li>
-                        ))}
+                        )}
+                        {vsCodeUrl && (
+                          <li>
+                            <a
+                              aria-label={`View ${title} on the VS Code Marketplace`}
+                              href={vsCodeUrl}
+                              rel="noreferrer"
+                              className="selected-work__icon-link shadow-link"
+                              target="_blank"
+                            >
+                              {icons.code}
+                            </a>
+                          </li>
+                        )}
+                        {figmaUrl && (
+                          <li>
+                            <a
+                              aria-label={`View ${title} on Figma`}
+                              href={figmaUrl}
+                              rel="noreferrer"
+                              className="selected-work__icon-link shadow-link"
+                              target="_blank"
+                            >
+                              {icons.figma}
+                            </a>
+                          </li>
+                        )}
+                        {deployedUrl && (
+                          <li>
+                            <a
+                              aria-label={`Visit ${title}`}
+                              href={deployedUrl}
+                              rel="noreferrer"
+                              className="selected-work__icon-link shadow-link"
+                              target="_blank"
+                            >
+                              {icons.externalLink}
+                            </a>
+                          </li>
+                        )}
                       </ul>
                     )}
                   </div>
-                )}
+                </div>
               </li>
             );
           }

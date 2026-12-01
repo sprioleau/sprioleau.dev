@@ -5,7 +5,6 @@ import FocusTrap from "focus-trap-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "../Logo";
-import ThemeToggle from "../ThemeToggle";
 import { portfolioSections } from "@/portfolio/routes";
 import type { NavLink } from "@/schemas/types";
 import icons from "../Icons";
@@ -98,7 +97,6 @@ export default function NavClient({ navLinks }: Props) {
                   );
                 })}
               </ul>
-              <ThemeToggle />
               {isExpanded && (
                 <button
                   id="close"

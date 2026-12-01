@@ -5,3 +5,11 @@
     align-items: unset;
   }
 }
+
+@include mixins.md {
+  .experience {
+    .section-header {
+      align-self: center;
+    }
+  }
+}
