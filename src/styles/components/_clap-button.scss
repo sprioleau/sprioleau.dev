@@ -31,7 +31,7 @@
     transform: scaleY(0);
     transform-origin: bottom;
     margin: 0;
-    background-color: rgba(var(--ui-accent-1-rgb), 0.2);
+    background-color: var(--wash-strong);
   }
 
   &__count {
@@ -61,16 +61,13 @@
     transition-property: transform;
     transition-duration: 0.2s;
     z-index: 1;
-    background-color: rgba(var(--ui-accent-1-rgb), 0.05);
+    border: var(--rule-width) solid var(--line-strong);
+    background-color: transparent;
     position: relative;
     overflow: hidden;
 
     &.no-frame {
-      box-shadow: 0 0 0 var(--accent-line-width) rgba(var(--ui-accent-1-rgb), 0.5);
-
-      &:focus {
-        box-shadow: 0 0 0 3px rgba(var(--ui-accent-1-rgb), 1);
-      }
+      border: var(--rule-width) solid var(--line-strong);
     }
 
     &:active {
@@ -78,10 +75,9 @@
     }
 
     @include mixins.hover-wrapper {
-      @include mixins.cursor-pointer;
-
       &.no-frame:hover {
         transform: scale(1.1);
+        border-color: var(--ink);
       }
     }
 
@@ -96,35 +92,20 @@
       @include mixins.center;
       font-size: 1.75em;
       transform: translate(3%, 4%);
-      color: var(--ui-accent-1);
+      color: var(--ink);
     }
   }
 
   &__particle {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 0;
-
-    svg {
-      display: block;
-      position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      pointer-events: none;
-    }
+    display: none;
   }
 }
 
 @keyframes pulse {
   70% {
-    box-shadow: 0 0 0 25px rgba(var(--ui-accent-1-rgb), 0);
+    box-shadow: 0 0 0 25px var(--wash);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(var(--ui-accent-1-rgb), 0);
+    box-shadow: 0 0 0 0 transparent;
   }
 }

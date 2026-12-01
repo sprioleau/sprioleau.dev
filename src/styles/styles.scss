@@ -2,22 +2,19 @@
 @use "utils/variables";
 @use "utils/typography";
 @use "utils/mixins";
-@use "utils/cursor";
 @use "utils/app";
 @use "utils/layout";
 @use "utils/icon";
 @use "utils/helpers";
-@use "utils/animations";
 @use "utils/toast";
 
-// Componenets
+// Components
 @use "./components/button";
 @use "./components/back-button";
 @use "./components/clap-button";
 @use "./components/tooltip";
 @use "./components/action-indicator";
 @use "./components/nav";
-@use "./components/info-rail";
 @use "./components/section-header";
 @use "./components/main";
 @use "./components/skip-to-main-content";
@@ -28,7 +25,6 @@
 @use "./components/work";
 @use "./components/selected-work";
 @use "./components/other-work";
-// @use "./components/skills";
 @use "./components/contact";
 @use "./components/privacy";
 @use "./components/footer";

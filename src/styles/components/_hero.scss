@@ -1,7 +1,6 @@
 @use "../utils/mixins";
 
 .hero {
-  --line-height: 1;
   min-height: calc(100vh - var(--nav-height));
   min-height: calc(100dvh - var(--nav-height));
   display: flex;
@@ -13,50 +12,25 @@
     margin-bottom: 10dvh;
   }
 
-  &__headline-wrapper {
-    overflow: hidden;
-    display: inline-flex;
-    flex-direction: column;
-    height: calc(1.1 * var(--h1));
-  }
-
-  @include mixins.hover-wrapper {
-    &__headline-wrapper:hover &__headline,
-    &__headline-wrapper:hover &__phonetic {
-      transform: perspective(2000px) translateY(calc(-1.2 * var(--line-height) * var(--h1)));
-    }
-  }
-
-  &__phonetic {
-    @include mixins.transition;
-    font-size: calc(var(--h1) * 0.775);
-    color: var(--ui-text-hover);
-  }
-
   &__headline {
-    @include mixins.transition;
-    max-width: 25ch;
-    color: var(--ui-text-hover);
-    line-height: var(--line-height);
-    padding-bottom: 0.25em;
-  }
-
-  &__vocation {
-    @include mixins.ff-body-bold;
-  }
-
-  &__vocation {
-    color: var(--ui-text);
-    font-size: calc(0.5 * var(--h1));
-    font-family: var(--font-ss);
-    font-weight: var(--font-weight-light);
-    margin-bottom: 1.25rem;
+    max-width: 18ch;
+    color: var(--ink);
     line-height: 1;
+    padding-bottom: 0.1em;
+  }
+
+  &__vocation {
+    @include mixins.ff-body;
+    color: var(--muted);
+    font-size: clamp(1rem, 0.5 * var(--h1), 1.5rem);
+    margin-bottom: 1.5rem;
+    margin-top: 0.75rem;
+    line-height: 1.4;
   }
 
   &__brief {
     font-size: clamp(0.9rem, 3vw, 1.1rem);
-    color: var(--ui-text);
+    color: var(--ink);
     line-height: 2;
     max-width: 650px;
   }
@@ -66,28 +40,11 @@
   }
 
   &__view-more {
-    @include mixins.cursor-pointer;
     position: absolute;
     bottom: 3rem;
     right: 5rem;
     padding: 0.5rem;
-
-    &::before,
-    &::after {
-      display: none;
-    }
-  }
-}
-
-@include mixins.md {
-  .hero {
-    &__phonetic {
-      display: none;
-    }
-
-    &__headline-wrapper {
-      height: unset;
-    }
+    color: var(--muted);
   }
 }
 

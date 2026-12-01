@@ -1,33 +1,20 @@
 @use "../utils/mixins";
 
 .back-button {
-  @include mixins.center;
-  @include mixins.ff-ss;
+  @include mixins.ff-mono;
   gap: 0.5em;
   text-decoration: none;
-  color: var(--ui-accent-1);
-  padding: 0.25em 0.5em;
-  padding-left: 0.75em;
+  color: var(--muted);
+  padding: 0.25em 0;
   margin-block-end: 1.5rem;
   display: inline-flex;
   align-self: flex-start;
-  border-radius: 0.5em;
 
-  button {
-    padding: 0;
-  }
-
-  &::after {
-    display: none;
-  }
-
-  &:focus::before {
-    --scaleY: 1;
-  }
-
-  &::before {
-    border-radius: inherit;
-    background-color: rgba(var(--ui-accent-1-rgb), 0.15);
+  @include mixins.hover-wrapper {
+    &:hover {
+      color: var(--ink);
+      text-decoration: none;
+    }
   }
 
   &__icon {

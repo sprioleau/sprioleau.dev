@@ -3,28 +3,15 @@
 .footer {
   --inline-padding: 5vw;
   text-align: center;
-  font-weight: 300;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   padding: var(--nav-padding) var(--inline-padding);
   width: 100%;
-
-  @include mixins.mq(1050px) {
-    padding-left: calc(var(--gutter-width) + var(--accent-line-width) + var(--inline-padding));
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: 100vw;
-    transform: translateX(-50%);
-    border-bottom: var(--accent-line-width) solid var(--ui-accent-1);
-  }
+  border-top: var(--rule-width) solid var(--line);
 
   p {
     @include mixins.ff-mono;
     font-size: clamp(0.7em, 0.5rem + 1vw, 0.9rem);
+    color: var(--muted);
   }
 
   .container {
@@ -51,6 +38,24 @@
     }
   }
 
+  &__social {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+
+    a {
+      color: var(--muted);
+      padding: 0.25rem;
+
+      @include mixins.hover-wrapper {
+        &:hover {
+          color: var(--ink);
+        }
+      }
+    }
+  }
+
   &__stats {
     @include mixins.center;
 
@@ -63,13 +68,9 @@
     display: flex;
     align-items: center;
 
-    &::after {
-      display: none;
-    }
-
     @include mixins.hover-wrapper {
       &:hover {
-        color: var(--ui-accent-1);
+        color: var(--ink);
       }
     }
   }

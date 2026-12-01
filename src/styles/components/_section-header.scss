@@ -1,131 +1,68 @@
 @use "../utils/mixins";
 
+// Numbered mono label + hairline rule — the section grammar from the spec (D3)
 .section-header {
   display: flex;
-  align-items: center;
-  position: relative;
-  margin-bottom: 2rem;
-  position: relative;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+  width: 100%;
 
   &__title {
-    color: var(--ui-text-hover);
-    font-size: var(--h2);
+    @include mixins.ff-body;
+    color: var(--ink);
+    font-size: 1rem;
     font-weight: var(--font-weight-regular);
-    padding-right: 1.5rem;
-    position: relative;
-    flex-shrink: 0;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 
-    &:is(h1)::before {
-      content: none;
-    }
-
-    &::before {
-      @include mixins.ff-mono;
-      counter-increment: section;
-      content: "0" counter(section) ". ";
-      font-size: 0.8em;
-      letter-spacing: 1px;
-      color: var(--ui-accent-1);
-    }
-
-    @include mixins.hover-wrapper {
-      &:hover .section-header__anchor {
-        --opacity: 1;
-      }
+    &:is(h1) {
+      @include mixins.ff-display;
+      font-size: var(--h1);
+      letter-spacing: normal;
+      text-transform: none;
     }
   }
 
-  /* Clickable "#" that links to the section's homepage hash, e.g. /#about */
-  &__anchor {
-    --opacity: 0;
-    @include mixins.transition;
-    position: absolute;
-    top: 55%;
-    left: -1.5rem;
-    font-size: 1.25em;
-    font-weight: 500;
-    color: rgba(var(--ui-text-rgb), 0.5);
-    text-decoration: none;
-    transform: translate(-50%, -50%);
-    opacity: var(--opacity);
+  // Small mono counter: "01. "
+  &__index {
+    @include mixins.ff-mono;
+    // Fixed size: stays a small mono label even beside an h1 display title
+    font-size: 1rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-right: 0.75em;
+  }
 
-    &:focus-visible {
-      --opacity: 1;
-    }
+  // Clickable "#" that links to the section's homepage hash, e.g. /#about
+  &__anchor {
+    @include mixins.ff-mono;
+    // Explicit size: it sits inside the heading and would otherwise
+    // inherit the display scale on h1 pages
+    font-size: 1rem;
+    color: var(--faint);
+    text-decoration: none;
+    position: absolute;
+    top: 0;
+    right: 0;
 
     @include mixins.hover-wrapper {
       &:hover {
-        --opacity: 1;
-        color: var(--ui-accent-1);
+        color: var(--ink);
+        text-decoration: none;
       }
     }
   }
 
+  // Hairline rule under the label
   &__accent-line {
-    left: 0;
-    height: var(--accent-line-width);
-    width: 70%;
-    padding-right: 1rem;
-    background-color: rgba(var(--ui-accent-1-rgb), 0.8);
-    z-index: -1;
+    height: var(--rule-width);
+    width: 100%;
+    background-color: var(--line);
   }
 
   &.center {
-    flex-direction: column;
-
-    .section-header {
-      &__title {
-        text-align: center;
-        padding: 0 3rem 1rem;
-        border-bottom: var(--accent-line-width) solid var(--ui-accent-1);
-        margin-bottom: 1rem;
-      }
-
-      &__accent-line {
-        display: none;
-      }
-
-      &__title {
-        &::after {
-          top: -1.5rem;
-          left: 50%;
-          font-size: 1.25em;
-          font-weight: 500;
-          color: rgba(var(--ui-text-rgb), 0.5);
-          transform: translate(-50%, -50%);
-          opacity: var(--opacity);
-        }
-      }
-    }
-  }
-}
-
-@include mixins.md {
-  .section-header {
-    max-width: var(--p-max-width);
-
-    &__title {
-      padding: 0 5vw;
-
-      &::before {
-        display: none;
-      }
-    }
-
-    &.center {
-      .section-header {
-        &__title {
-          padding-inline: 5vw;
-        }
-      }
-    }
-  }
-}
-
-@include mixins.md {
-  .section-header {
-    &__accent-line {
-      display: none;
-    }
+    align-items: center;
+    text-align: center;
   }
 }

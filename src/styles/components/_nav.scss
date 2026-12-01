@@ -2,11 +2,9 @@
 
 .nav {
   @include mixins.ff-mono;
-  background-image: linear-gradient(
-    180deg,
-    rgba(var(--ui-bg-light-rgb), 1) 0%,
-    rgba(var(--ui-bg-light-rgb), 0.05) 100%
-  );
+  background-color: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: var(--rule-width) solid var(--line);
   display: flex;
   justify-content: space-between;
   position: fixed;
@@ -23,39 +21,29 @@
   .container {
     flex-direction: row;
     justify-content: space-between;
-    max-width: calc(var(--max-width) - var(--section-x-padding));
+    max-width: calc(var(--max-width) + 2 * var(--container-x-padding));
   }
 
   &__logo {
     @include mixins.center;
-    font-size: 2.5rem;
+    font-size: 2rem;
     position: relative;
   }
 
   &__logo a {
-    --rotation: 0deg;
-    @include mixins.transition;
     @include mixins.center;
+    color: var(--ink);
     width: var(--gutter-width);
     height: var(--gutter-width);
-    border-radius: 50%;
-    color: var(--ui-accent-1);
-    transform: rotate(var(--rotation));
     z-index: 25;
 
     svg {
       padding: 0.25rem;
     }
 
-    &::before,
-    &::after {
-      display: none;
-    }
-
     @include mixins.hover-wrapper {
       &:hover {
-        --rotation: 45deg;
-        @include mixins.cursor-pointer;
+        opacity: 0.7;
       }
     }
   }
@@ -84,7 +72,6 @@
 
   &__link {
     @include mixins.center;
-    @include mixins.cursor-pointer;
 
     &__link {
       padding: 0.5rem 0.25rem;
@@ -95,25 +82,13 @@
       content: "0" counter(nav-link) ". ";
       font-size: 0.85em;
       letter-spacing: 1px;
-      color: var(--ui-accent-1);
-    }
-  }
-
-  &__resume-link {
-    &::after {
-      display: none;
-    }
-  }
-
-  &__button {
-    &.sm {
-      padding: 0.75rem 1.5rem;
+      color: var(--muted);
     }
   }
 
   &__icon {
     @include mixins.center;
-    color: var(--ui-accent-1);
+    color: var(--ink);
     font-size: 1.5rem;
     display: block;
   }
@@ -137,7 +112,7 @@
   }
 
   &__dismiss {
-    @include mixins.bg-obscure;
+    background-color: color-mix(in srgb, var(--bg) 60%, transparent);
     position: fixed;
     display: none;
     top: 0;
@@ -149,27 +124,46 @@
   }
 }
 
+.theme-toggle {
+  @include mixins.center;
+  color: var(--ink);
+  padding: 0.5rem;
+  font-size: 1.1rem;
+  background: none;
+  border: none;
+  box-shadow: none;
+
+  &::after {
+    display: none;
+  }
+
+  @include mixins.hover-wrapper {
+    &:hover {
+      background: none;
+      color: var(--ink);
+      opacity: 0.7;
+      transform: none;
+      text-decoration: none;
+    }
+  }
+}
+
 @include mixins.mq(1050px) {
   :root {
     --nav-height: 4rem;
   }
 
   .nav {
-    --nav-padding: 2rem;
+    --nav-padding: 1.25rem;
     --width: 250px;
-    margin-left: calc(var(--gutter-width) + var(--accent-line-width));
     padding: 0;
-    width: calc(100% - var(--gutter-width));
+    width: 100%;
     justify-content: flex-end;
-
-    .nav-expanded & {
-      backdrop-filter: none;
-    }
 
     &__logo {
       position: absolute;
-      top: var(--accent-line-width);
-      left: calc(-1 * (var(--gutter-width) + var(--accent-line-width)));
+      top: 0;
+      left: var(--container-x-padding);
     }
 
     &__logo a {
@@ -206,7 +200,8 @@
       right: 0;
       height: 100vh;
       height: 100dvh;
-      background-color: var(--ui-bg-hover);
+      background-color: var(--bg);
+      border-left: var(--rule-width) solid var(--line);
       padding: 4.5rem calc(2rem + 1vw);
       width: var(--width);
       z-index: 50;
@@ -238,7 +233,7 @@
 
       .nav-expanded & {
         pointer-events: all;
-        color: var(--ui-text-hover);
+        color: var(--ink);
       }
     }
 
@@ -246,7 +241,6 @@
       width: 100%;
       height: 100%;
       display: flex;
-      // margin: 0;
 
       .nav-expanded & {
         pointer-events: none;
@@ -256,10 +250,6 @@
 
     #close {
       display: flex;
-    }
-
-    &__button--resume {
-      margin-top: 1.5rem;
     }
 
     &__dismiss {
@@ -282,6 +272,7 @@
         opacity: 1;
         transform: none;
         background: none;
+        border-left: none;
       }
 
       &__links {

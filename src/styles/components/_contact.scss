@@ -9,11 +9,15 @@
   &__profiles {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2.5rem;
 
     a {
+      @include mixins.ff-mono;
       align-content: center;
       min-height: 24px;
+      color: var(--muted);
     }
   }
 
@@ -26,102 +30,48 @@
   }
 
   &__card {
-    @include mixins.cursor-copy;
     @include mixins.center;
     flex-direction: column;
     gap: 0.5rem;
     text-align: center;
-    padding: clamp(1rem, 0.8rem + 5vw, 6rem);
+    padding: clamp(2rem, 0.8rem + 5vw, 5rem);
     width: min-content;
     margin: 0 auto;
-    background-color: rgba(var(--ui-accent-1-rgb), 0.1);
-    color: var(--ui-text-hover);
-    position: relative;
-
-    &::before {
-      display: none;
-    }
-
-    &::after {
-      content: "";
-      display: block;
-      position: absolute;
-      inset: 1rem;
-      width: auto;
-      height: auto;
-      background: none;
-      pointer-events: none;
-      border: 0.1rem solid var(--ui-accent-1);
-    }
+    color: var(--ink);
+    border: var(--rule-width) solid var(--line-strong);
+    border-radius: 2px;
 
     @include mixins.hover-wrapper {
       &:hover {
-        .contact__spotlight {
-          opacity: 1;
-        }
+        border-color: var(--ink);
 
         .contact__card-email {
-          color: var(--ui-text-hover);
-
-          &::after {
-            --scaleY: 1;
-          }
+          text-decoration: underline;
+          text-underline-offset: 0.2em;
+          text-decoration-thickness: 1px;
         }
       }
-    }
-  }
-
-  &__spotlight {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    margin-bottom: 0;
-    pointer-events: none;
-    z-index: -1;
-
-    &::before {
-      @include mixins.bg-obscure;
-      content: "";
-      position: absolute;
-      inset: 0;
     }
   }
 
   &__card-heading {
     @include mixins.ff-mono;
     user-select: none;
-    font-size: var(--h3);
+    font-size: 0.9em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
   &__card-email {
-    --scaleX: 100%;
-    @include mixins.ff-body;
-    font-size: clamp(1rem, 0.6rem + 2vw, 1.5rem);
+    @include mixins.ff-display;
+    font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
     line-height: 1.2;
-
-    &::before {
-      display: none;
-    }
-
-    &::after {
-      --scaleY: 0;
-      transform: scaleY(var(--scaleY));
-      transform-origin: bottom;
-      bottom: -0.125em;
-      opacity: 1;
-    }
-
-    @include mixins.hover-wrapper {
-      &:hover {
-        @include mixins.cursor-copy;
-      }
-    }
+    color: var(--ink);
   }
 
   .mail-icon {
-    font-size: 1.25rem;
-    display: block;
-    color: var(--ui-accent-1);
+    display: none;
   }
 }
 

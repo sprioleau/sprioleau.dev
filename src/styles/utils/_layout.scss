@@ -24,13 +24,3 @@
 .section-subheading {
   margin-bottom: 1.5rem;
 }
-
-.accent-line {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: var(--accent-line-width);
-  background-color: var(--ui-accent-1);
-  z-index: 15;
-}
