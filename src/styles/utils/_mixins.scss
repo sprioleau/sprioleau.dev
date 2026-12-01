@@ -33,14 +33,14 @@ $bp-large: 1200px;
   }
 }
 
-@mixin ff-display {
-  font-family: var(--font-display);
-  font-weight: var(--font-weight-regular);
-}
-
 @mixin ff-body {
   font-family: var(--font-body);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--font-weight-light);
+}
+
+@mixin ff-body-bold {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-bold);
 }
 
 @mixin ff-mono {
@@ -50,14 +50,68 @@ $bp-large: 1200px;
   font-weight: var(--font-weight-regular);
 }
 
+@mixin ff-ss {
+  font-family: var(--font-ss);
+  font-weight: var(--font-weight-regular);
+}
+
 @mixin transition($property: all, $duration: 0.3s) {
   transition: $property $duration var(--curve);
+}
+
+@mixin cursor-default {
+  cursor:
+    url("/images/cursor@1x.svg") 2 2,
+    auto;
+  cursor:
+    -webkit-image-set(url("/images/cursor@2x.svg") 2x) 2 2,
+    auto;
+}
+
+@mixin cursor-pointer {
+  cursor:
+    url("/images/cursor@1x.svg") 2 2,
+    pointer;
+  cursor:
+    -webkit-image-set(url("/images/cursor@2x.svg") 2x) 2 2,
+    pointer;
+}
+
+@mixin cursor-copy {
+  cursor:
+    url("/images/copy@1x.svg") 2 2,
+    copy;
+  cursor:
+    -webkit-image-set(url("/images/copy@2x.svg") 2x) 2 2,
+    copy;
 }
 
 @mixin center {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+@mixin bg-obscure {
+  background-color: transparent;
+  background-image: radial-gradient(rgba(var(--ui-bg-rgb), 0) 1px, var(--ui-bg) 1px);
+  background-size: 4px 4px;
+  backdrop-filter: brightness(100%) blur(3px);
+}
+
+@mixin styled-border {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: translate(0.5rem, 0.5rem);
+    border-right: 1px solid var(--ui-accent-1);
+    border-bottom: 1px solid var(--ui-accent-1);
+    z-index: -1;
+  }
 }
 
 @mixin hover-wrapper {
@@ -75,8 +129,9 @@ $bp-large: 1200px;
     @include transition;
     content: attr(data-tooltip);
     position: absolute;
-    background-color: var(--ink);
-    color: var(--bg);
+    background-color: var(--ui-accent-1);
+    backdrop-filter: blur(10px);
+    color: var(--ui-bg);
     padding: 0.25rem 0.75rem;
     top: -1.75rem;
     left: 50%;
@@ -90,10 +145,26 @@ $bp-large: 1200px;
     font-weight: 500;
   }
 
+  &::after {
+    content: "i";
+    color: var(--ui-accent-1);
+    font-weight: bold;
+    font-size: 0.65em;
+    top: 0;
+    right: 0;
+  }
+
+  &.no-hover::after {
+    display: none;
+  }
+
   @include hover-wrapper {
-    &:hover::before {
-      --scale: 1;
-      opacity: 1;
+    &:hover {
+      &::before,
+      &::after {
+        --scale: 1;
+        opacity: 1;
+      }
     }
   }
 }

@@ -1,10 +1,8 @@
 @use "../utils/mixins";
 
-// Entries as rows: title + description + links, separated by hairlines (D3)
 .selected-work {
   display: flex;
   flex-direction: column;
-
   &__works {
     display: flex;
     flex-direction: column;
@@ -12,62 +10,219 @@
 
   &__work {
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-block: 2rem;
+    margin-bottom: 3rem;
 
-    &:first-child {
-      padding-top: 0;
+    &:nth-child(even) {
+      flex-direction: row-reverse;
+    }
+  }
+
+  &__details {
+    display: flex;
+    flex-direction: column;
+    margin: 0 var(--tab-list-gap);
+    flex: 1;
+
+    & > :not(:last-child) {
+      margin-bottom: 1rem;
+    }
+  }
+
+  &__image {
+    flex: 0 0 45%;
+    position: relative;
+    height: 100%;
+    margin-top: 0.85rem;
+
+    a {
+      @include mixins.transition(all, 0.25s);
+      filter: brightness(85%);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      margin: 0;
     }
 
-    &:not(:last-child) {
-      border-bottom: var(--rule-width) solid var(--line);
+    a.button {
+      display: block;
+      padding: 0;
+    }
+
+    img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    @include mixins.hover-wrapper {
+      &:hover a {
+        filter: brightness(100%);
+      }
+    }
+  }
+
+  &__link {
+    position: relative;
+
+    &::before {
+      @include mixins.transition;
+    }
+
+    @include mixins.hover-wrapper {
+      &:hover::before {
+        opacity: 0;
+      }
+    }
+  }
+
+  &__deployed-url {
+    display: flex;
+
+    .icon {
+      color: var(--ui-accent-1);
+      margin-right: 0.5rem;
+    }
+
+    a {
+      @include mixins.ff-mono;
     }
   }
 
   &__title {
-    color: var(--ink);
-    font-size: calc(0.85 * var(--h2));
+    margin-top: 0.5rem;
+    color: var(--ui-text-hover);
+    font-size: calc(0.75 * var(--h2));
+    font-weight: var(--font-weight-regular);
   }
 
-  &__description {
-    color: var(--muted);
-    margin-bottom: 0;
-    max-width: 100%;
-  }
-
-  &__meta {
+  &__icon-links {
+    margin-top: auto;
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
+    margin-left: -0.5rem;
+
+    & > :not(:last-child) {
+      margin-right: 0.5rem;
+    }
   }
 
   &__tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1rem;
+    margin-bottom: 0.5rem;
+  }
 
-    li {
-      @include mixins.ff-mono;
-      color: var(--faint);
+  &__tag {
+    @include mixins.ff-mono;
+    color: var(--ui-accent-1);
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+    padding: 0.15rem 0.35rem;
+    background-color: rgba(var(--ui-accent-1-rgb), 0.1);
+    border: 1px dashed var(--ui-accent-1);
+
+    p {
+      margin-bottom: 0;
+      font-size: 0.9em;
+      line-height: 1.3;
     }
   }
 
-  &__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+  &__icon-link {
+    @include mixins.transition;
+    @include mixins.center;
+    font-size: 1.5rem;
+    padding: 0.5rem;
 
-    a {
-      @include mixins.ff-mono;
-      color: var(--ink);
+    @include mixins.hover-wrapper {
+      &:hover {
+        color: var(--ui-accent-1);
+        transform: translateY(-3px);
+      }
+    }
+
+    &::after {
+      display: none;
     }
   }
 
   &__view-all-projects-link.button {
     align-self: center;
-    margin-top: 2.5rem;
+  }
+}
+
+@include mixins.md {
+  .selected-work {
+    &__work {
+      flex-direction: column;
+      padding-bottom: 3rem;
+
+      &:not(:last-child) {
+        border-bottom: var(--accent-line-width) solid rgba(var(--ui-bg-hover-rgb), 0.7);
+      }
+
+      &:nth-child(even) {
+        flex-direction: column;
+      }
+    }
+
+    &__link {
+      &::before {
+        display: none;
+      }
+    }
+
+    &__image {
+      flex-basis: 100%;
+      margin-top: 0;
+      margin-bottom: 1rem;
+
+      a {
+        filter: brightness(100%);
+      }
+    }
+
+    &__details {
+      margin: 0;
+    }
+
+    &__meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    &__tags {
+      margin-bottom: 0;
+      flex-grow: 1;
+    }
+
+    &__icon-links {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+      margin-left: 0;
+    }
+
+    &__tag {
+      margin-block: 0.5rem;
+    }
+  }
+}
+
+@include mixins.mq(450px) {
+  .selected-work {
+    &__meta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    &__tags {
+      margin-bottom: 0.5rem;
+    }
+
+    &__icon-links {
+      margin-left: -0.5rem;
+    }
   }
 }

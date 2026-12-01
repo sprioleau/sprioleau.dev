@@ -33,11 +33,8 @@ const socialImages = [
 export const homepageViewport: Viewport = {
   initialScale: 1,
   width: "device-width",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafaf7" },
-    { media: "(prefers-color-scheme: dark)", color: "#101012" },
-  ],
-  colorScheme: "light dark",
+  themeColor: "#16032c",
+  colorScheme: "dark",
 };
 
 export const siteMetadata: Metadata = {

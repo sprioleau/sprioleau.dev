@@ -5,6 +5,10 @@
     padding: 0.75em 1em;
     gap: 0.5em;
 
+    &:after {
+      content: "";
+    }
+
     span {
       margin: 0;
     }

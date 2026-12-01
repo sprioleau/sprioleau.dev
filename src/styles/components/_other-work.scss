@@ -1,23 +1,33 @@
 @use "../utils/mixins";
 
-// Project index table — rows with hairline separators (D3)
 .other-work {
+  &__header-row {
+    @include mixins.hover-wrapper {
+      &:hover {
+        background-color: transparent;
+      }
+    }
+  }
+
   &__row {
     @include mixins.transition;
-    color: var(--ink);
+    position: relative;
 
     @include mixins.hover-wrapper {
       &:hover {
-        background-color: var(--wash);
+        background-color: rgba(var(--ui-accent-1-rgb), 0.1);
+        color: var(--ui-text-hover);
       }
     }
   }
 
   &__image {
+    @include mixins.styled-border;
     position: fixed;
     pointer-events: none;
+    transform: rotate(-10deg);
     z-index: 50;
-    outline: var(--rule-width) solid var(--line-strong);
+    outline: 1px solid var(--ui-accent-1);
 
     & > span {
       display: block !important;
@@ -28,15 +38,12 @@
     th {
       white-space: nowrap;
       font-weight: var(--font-weight-regular);
-      color: var(--muted);
-      font-size: 0.9em;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      color: var(--ui-text-hover);
     }
   }
 
   &__year {
-    color: var(--muted);
+    color: var(--ui-accent-1);
   }
 
   &__links {
@@ -52,11 +59,15 @@
     align-items: center;
     padding: 0.5rem;
     font-size: 1rem;
-    color: var(--muted);
+
+    &::after {
+      display: none;
+    }
 
     @include mixins.hover-wrapper {
       &:hover {
-        color: var(--ink);
+        color: var(--ui-accent-1);
+        transform: translatey(-3px);
       }
     }
 
