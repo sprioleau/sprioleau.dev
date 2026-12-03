@@ -2,7 +2,7 @@ import type { BodyContent, Experience } from "@/schemas/types";
 
 /*
   Public career copy is versioned here so HTML and Markdown stay in sync.
-  Sanity remains the source for the hero, imagery, projects, and earlier role highlights.
+  Sanity remains the source for the hero, imagery, projects, and every role's summary and highlights.
 */
 export const professionalSummary =
   "Staff AI Product Engineer in Atlanta, GA, building production AI agents and the product experiences around them, with a background in visual design and 7+ years shipping customer-facing products across email, fintech and higher education.";
@@ -79,38 +79,6 @@ export const education = [
   { institution: "Dartmouth College", detail: "CS-52: Full-stack Web Development course (March–June 2021)." },
 ] as const;
 
-export const staffHighlights = [
-  "Took Mailchimp's natural-language email editing agent from a hackathon prototype to a generally available Node/TypeScript service, owning agent orchestration, tool definitions, skills and execution infrastructure.",
-  "Made AI edits appear 5x faster (~40s to ~8s) by architecting a schema-driven editing SDK that streams individual edit operations, so customers and AI agents can edit the same email at once without locking the editor.",
-  "Reduced the email editing agent's tool-definition overhead by 99% by giving each agent mode only the tools it needs.",
-  "Cut median AI email generation time by 12.4s (14%) and planning-step p90 latency by 34% by using production tracing to find and remove redundant LLM calls.",
-];
-
-export const seniorHighlights = [
-  "Built a natural-language email editing agent in one week for Mailchimp's April 2025 hackathon. After the demo, the Director of Engineering moved me onto the team building the first AI agent chat panel in the new email builder the following week.",
-  "Designed and built \"Refine with AI\" image generation into the email editor, growing it from a prototype into a launched feature that handles ~19,800 generations a month and was spotlighted at the September 2025 Mailchimp Innovation Council.",
-  "Created Mailchimp's new builder document schema as a TypeScript/Zod library during an October 2024 hack week. It became the core document validation library, with a cross-team validation API. The agent uses the schema as context to turn a customer's intent into valid edits, and every AI-generated email and edit is validated against it.",
-  "Proactively dug into FullStory data, found ~100 customers rage-clicking in a single month trying to rename campaigns and shipped an in-editor renaming feature now used 32,000 times a week.",
-];
-
-/*
-  Each entry lists exact spans of the bullet at the same index. Every span must be found in
-  its bullet verbatim; src/portfolio/profile.test.ts enforces this.
-*/
-export const staffEmphasis = [
-  ["generally available Node/TypeScript service"],
-  ["5x faster", "without locking the editor"],
-  ["99%"],
-  ["12.4s (14%)", "p90 latency by 34%"],
-] as const;
-
-export const seniorEmphasis = [
-  ["natural-language email editing agent in one week"],
-  ["\"Refine with AI\" image generation", "~19,800 generations a month"],
-  ["new builder document schema", "core document validation library"],
-  ["used 32,000 times a week"],
-] as const;
-
 function emphasizeBlock(block: BodyContent, phrases: readonly string[]): BodyContent {
   return {
     ...block,
@@ -171,31 +139,10 @@ const legacyMikinokName = "BlueChip Financial";
 
 /*
   Sanity may still store the pre-rename employer name, so matching accepts both names
-  and the displayed name is normalized to the current one.
+  and the displayed name is normalized to the current one. Mailchimp roles have no entry:
+  their dates, summary and highlights come straight from Sanity.
 */
 const careerUpdates = [
-  {
-    employer: "Intuit Mailchimp",
-    title: "Staff Software Engineer",
-    from: "2026-02-01",
-    to: undefined,
-    isCurrent: true,
-    summary:
-      "Building AI agents and AI-powered product experiences, with a focus on making collaboration between humans and agents feel natural.",
-    highlights: staffHighlights,
-    emphasis: staffEmphasis,
-  },
-  {
-    employer: "Intuit Mailchimp",
-    title: "Senior Software Engineer",
-    from: "2024-06-01",
-    to: "2026-02-01",
-    isCurrent: false,
-    summary:
-      "Built customer-facing AI products and laid the technical foundations for Mailchimp's next generation of AI-powered editing experiences.",
-    highlights: seniorHighlights,
-    emphasis: seniorEmphasis,
-  },
   {
     employer: mikinokName,
     title: "Senior Frontend Engineer",
@@ -214,9 +161,9 @@ const careerUpdates = [
   { employer: "Chevron", title: "Drilling Engineer", from: "2012-01-01", to: "2018-10-01", isCurrent: false },
 ];
 
-function highlightBlocks(highlights: string[], emphasis: readonly (readonly string[])[] = []) {
+function highlightBlocks(highlights: string[]) {
   return highlights.map((text, index) => ({
-    ...emphasizeBlock(textBlock(text, index), emphasis[index] ?? []),
+    ...textBlock(text, index),
     listItem: "bullet",
     level: 1,
   }));
@@ -260,10 +207,7 @@ export function getCareerExperience(entries: Experience[]): Experience[] {
       fromDate: update.from,
       toDate: update.to,
       currentlyInRole: update.isCurrent,
-      summary: update.summary,
-      workHighlights: update.highlights
-        ? highlightBlocks(update.highlights, update.emphasis)
-        : applySanityTextFixes(entry.workHighlights),
+      workHighlights: applySanityTextFixes(entry.workHighlights),
     };
   });
   const template = entries.find(({ employer }) => employer?.name === "Chevron");

@@ -64,6 +64,12 @@ export default {
       type: "string",
     },
     {
+      name: "summary",
+      title: "Summary",
+      type: "text",
+      rows: 3,
+    },
+    {
       name: "workHighlights",
       title: "Work Highlights",
       type: "blockContent",

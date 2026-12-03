@@ -1,19 +1,10 @@
-import {
-  biography,
-  biographyEmphasis,
-  seniorEmphasis,
-  seniorHighlights,
-  staffEmphasis,
-  staffHighlights,
-} from "../src/portfolio/profile.ts";
+import { biography, biographyEmphasis } from "../src/portfolio/profile.ts";
 
 /*
   Verifies that every emphasis span appears verbatim in the text it is meant to highlight,
   and that no highlight text contains double spaces. Run with: pnpm check:emphasis
 */
 const groups = [
-  { name: "staff", texts: staffHighlights, spans: staffEmphasis },
-  { name: "senior", texts: seniorHighlights, spans: seniorEmphasis },
   { name: "biography", texts: biography, spans: biographyEmphasis },
 ];
 
