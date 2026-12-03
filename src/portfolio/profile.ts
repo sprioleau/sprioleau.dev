@@ -80,24 +80,17 @@ export const education = [
 ] as const;
 
 export const staffHighlights = [
-  "Took Mailchimp's natural-language email editing agent from a hackathon prototype to a generally available Node/TypeScript service that replaced the legacy Python agent, owning orchestration, tool definitions, skills and execution infrastructure.",
-  "Cut in-editor AI edit latency from ~40s to ~8s (80% latency reduction) by routing editor requests directly to the editing agent, skipping the general agent harness's routing, prompt-enrichment, summary and next-action steps, and moving the agent to Node/TypeScript.",
-  "Architected a schema-driven editing SDK and streamed edit operations so customers and AI agents edit the same email simultaneously; changes land every few seconds and the editor never locks.",
-  "Cut tool-definition tokens by over 99% for AI email generation by adding a mode parameter to the agent API: compose mode loads only its own tools and fills designer-made sections instead of loading schemas for 25+ block types.",
-  "Cut median AI email build time by 14% (planning p90 −34%) after traces showed full re-plans triggered by a length check the model was never told about; gave the model the missing constraint and verified the fix by replaying production requests.",
-  "Reduced email editor crashes by 25% within about 24 hours of crashes becoming a team priority, contributing to a peak crash rate drop from over 200 to under 15 per hour.",
-  "Built an agent-native email editor from scratch in which AI-generated sections stream in live, using designer-crafted layouts and reusable editing infrastructure.",
-  "Improved engineering practices across teams by introducing reusable AI skills, automated product demos, and standardized PR documentation and testing workflows.",
-  "Developed long-horizon, multi-agent workflows using Claude Code, enabling agents to work independently for hours or days through parallel execution, automated verification, independent LLM judges, and quality gates.",
+  "Took Mailchimp's natural-language email editing agent from a hackathon prototype to a generally available Node/TypeScript service, owning agent orchestration, tool definitions, skills and execution infrastructure.",
+  "Made AI edits appear 5x faster (~40s to ~8s) by architecting a schema-driven editing SDK that streams individual edit operations, so customers and AI agents can edit the same email at once without locking the editor.",
+  "Reduced the email editing agent's tool-definition overhead by 99% by giving each agent mode only the tools it needs.",
+  "Cut median AI email generation time by 12.4s (14%) and planning-step p90 latency by 34% by using production tracing to find and remove redundant LLM calls.",
 ];
 
 export const seniorHighlights = [
-  "Grew in-editor \"Refine with AI\" image generation from a prototype into a launched feature handling ~19,800 generations per month, spotlighted at the September 2025 Mailchimp Innovation Council.",
-  "Built Mailchimp's first natural-language email editing prototype within a week during an internal hackathon, establishing the foundation for what became a production AI agent service.",
-  "Proposed an action-based approach to AI editing that replaced whole-document generation with individual, executable editing operations, laying the groundwork for real-time human/agent collaboration.",
-  "Built Mailchimp's first reusable email document schema as a TypeScript/Zod library, adding runtime validation that became the foundation for reliable AI-generated email content.",
-  "Designed and shipped a cross-team Node/TypeScript document validation API, enabling engineering teams outside the TypeScript ecosystem to reliably generate compatible email documents.",
-  "Delivered an in-editor campaign renaming feature used 32,000 times per week, after Fullstory behavioral analytics revealed severe friction (~100 users \"rage clicking\" in a single month).",
+  "Built a natural-language email editing agent in one week for Mailchimp's April 2025 hackathon. After the demo, the Director of Engineering moved me onto the team building the first AI agent chat panel in the new email builder the following week.",
+  "Designed and built \"Refine with AI\" image generation into the email editor, growing it from a prototype into a launched feature that handles ~19,800 generations a month and was spotlighted at the September 2025 Mailchimp Innovation Council.",
+  "Created Mailchimp's new builder document schema as a TypeScript/Zod library during an October 2024 hack week. It became the core document validation library, with a cross-team validation API. The agent uses the schema as context to turn a customer's intent into valid edits, and every AI-generated email and edit is validated against it.",
+  "Proactively dug into FullStory data, found ~100 customers rage-clicking in a single month trying to rename campaigns and shipped an in-editor renaming feature now used 32,000 times a week.",
 ];
 
 /*
@@ -106,23 +99,16 @@ export const seniorHighlights = [
 */
 export const staffEmphasis = [
   ["generally available Node/TypeScript service"],
-  ["80% latency reduction"],
-  ["edit the same email simultaneously", "the editor never locks"],
-  ["over 99%"],
-  ["14%", "planning p90 −34%"],
-  ["25%", "over 200 to under 15 per hour"],
-  ["agent-native email editor from scratch", "stream in live"],
-  ["reusable AI skills", "standardized PR documentation and testing workflows"],
-  ["long-horizon, multi-agent workflows", "independently for hours or days"],
+  ["5x faster", "without locking the editor"],
+  ["99%"],
+  ["12.4s (14%)", "p90 latency by 34%"],
 ] as const;
 
 export const seniorEmphasis = [
-  ["\"Refine with AI\" image generation", "~19,800 generations per month"],
-  ["first natural-language email editing prototype within a week"],
-  ["individual, executable editing operations", "real-time human/agent collaboration"],
-  ["first reusable email document schema", "runtime validation"],
-  ["cross-team Node/TypeScript document validation API"],
-  ["used 32,000 times per week"],
+  ["natural-language email editing agent in one week"],
+  ["\"Refine with AI\" image generation", "~19,800 generations a month"],
+  ["new builder document schema", "core document validation library"],
+  ["used 32,000 times a week"],
 ] as const;
 
 function emphasizeBlock(block: BodyContent, phrases: readonly string[]): BodyContent {
