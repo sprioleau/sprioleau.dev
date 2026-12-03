@@ -114,7 +114,6 @@ type WorkHighlight = {
 
 type Employer = {
   logo?: ImageAsset;
-  localLogoSrc?: string;
   alt: string;
   publishedAt: string;
   webAddress: string;

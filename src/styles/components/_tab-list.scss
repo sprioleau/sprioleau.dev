@@ -75,13 +75,7 @@
 
   &__employer-logo {
     filter: invert(0.9);
-
-    /* Local logo is already white: skip the invert and match its resulting ~90% light tone */
-    &--local {
-      filter: none;
-      opacity: 0.9;
-      object-fit: contain;
-    }
+    object-fit: contain;
   }
 
   &__sublabel {

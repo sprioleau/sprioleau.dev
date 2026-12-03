@@ -12,7 +12,7 @@ import type {
   Project,
   SiteDetails,
 } from "@/schemas/types";
-import { capabilityGroups, education, getBiographyBlocks, getCareerExperience } from "./profile";
+import { capabilityGroups, education, getBiographyBlocks } from "./profile";
 import formatIsoDate from "@/utils/formatIsoDate";
 import { markdownPath } from "./markdown-path";
 import { privacyIntro, privacySections } from "./privacy";
@@ -65,7 +65,7 @@ async function renderAbout(headingPrefix: string) {
 }
 
 async function renderExperience(headingPrefix: string) {
-  const experience = getCareerExperience(await client.fetch<Experience[]>(queries.experience));
+  const experience = await client.fetch<Experience[]>(queries.experience);
   return document(
     ...experience.map(({ jobTitle, employer, fromDate, toDate, currentlyInRole, workHighlights, summary }) => {
       const employerName = employer?.webAddress ? link(employer.name, employer.webAddress) : employer?.name;

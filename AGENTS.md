@@ -18,5 +18,5 @@ from Sanity (project `76u9ka0u`, dataset `production`) and server-side rendered.
   type in `src/schemas/types/`), then put the value in Sanity. Don't fall back to a code constant.
 - **Rendering:** pages fetch Sanity on the server (`export const dynamic = "force-dynamic"`).
   Keep it that way; don't bake content into static builds or client bundles.
-- `src/portfolio/profile.ts` still holds some legacy copy (biography, older-role wording fixes).
+- `src/portfolio/profile.ts` still holds some legacy copy (biography, skills, education).
   Treat it as debt to migrate into Sanity, not as a pattern to extend.
