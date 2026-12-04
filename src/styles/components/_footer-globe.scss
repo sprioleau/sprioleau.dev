@@ -14,5 +14,12 @@
   canvas {
     display: block;
     flex: 0 0 auto;
+    // Drag to spin; pan-y keeps vertical page scrolling working on touch.
+    touch-action: pan-y;
+    cursor: grab;
+
+    &.is-dragging {
+      cursor: grabbing;
+    }
   }
 }

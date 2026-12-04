@@ -6,9 +6,15 @@ import { onClapBeacon, readClapGeoOverride, type ClapOrigin } from "@/utils/clap
 
 const DEG = Math.PI / 180;
 const TILT = 0.46; // radians — leans the north pole toward the viewer
+const TILT_MIN = -0.3;
+const TILT_MAX = 1.15;
 const SPIN_SPEED = (Math.PI * 2) / 140; // rad/s — one revolution ≈ 2m20s
 const BEACON_LIFETIME_MS = 3200;
 const STATIC_BEACON_LIFETIME_MS = 4000;
+const FOCUS_DURATION_MS = 1100; // clap rotation — finishes before the beacon peaks
+const AUTO_RESUME_MS = 5000; // idle time after interaction before auto-spin resumes
+const INERTIA_DECAY = 2.5; // per second
+const INERTIA_MIN = 0.02; // rad/s — below this the fling is considered finished
 
 const GOLD = "255, 196, 0";
 
@@ -41,7 +47,29 @@ export default function FooterGlobe() {
     let frameId = 0;
     let lastTime = 0;
     let spin = -0.9; // start with the Americas front and center
+    let tilt = TILT;
     let size = 0;
+    // Clap focus: animates spin along the shortest arc to the clap's longitude.
+    let focus: { from: number; delta: number; startedAt: number } | null = null;
+    // Drag-to-spin state.
+    let dragging = false;
+    let pointerId = -1;
+    let lastPointer = { x: 0, y: 0 };
+    let lastMoveTime = 0;
+    let velocity = 0; // rad/s, for the fling after release
+    let lastInteraction = -Infinity; // rAF time of the last user-driven motion
+
+    function easeInOutCubic(t: number) {
+      return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    }
+
+    function focusOn(targetSpin: number) {
+      const turn = Math.PI * 2;
+      const delta = (((targetSpin - spin) % turn) + turn * 1.5) % turn - Math.PI;
+      if (Math.abs(delta) < 0.01) return;
+      focus = { from: spin, delta, startedAt: performance.now() };
+      velocity = 0;
+    }
 
     function project(lon: number, lat: number, cosSpin: number, sinSpin: number) {
       const cosLat = Math.cos(lat);
@@ -50,8 +78,8 @@ export default function FooterGlobe() {
       const z = cosLat * Math.sin(lon);
       const x1 = x * cosSpin + z * sinSpin;
       const z1 = -x * sinSpin + z * cosSpin;
-      const cosTilt = Math.cos(TILT);
-      const sinTilt = Math.sin(TILT);
+      const cosTilt = Math.cos(tilt);
+      const sinTilt = Math.sin(tilt);
       return {
         x: x1,
         y: y * cosTilt - z1 * sinTilt,
@@ -168,7 +196,24 @@ export default function FooterGlobe() {
       if (!lastTime) lastTime = time;
       const delta = Math.min((time - lastTime) / 1000, 0.1);
       lastTime = time;
-      spin += delta * SPIN_SPEED;
+
+      if (focus) {
+        const progress = Math.min(1, (time - focus.startedAt) / FOCUS_DURATION_MS);
+        spin = focus.from + focus.delta * easeInOutCubic(progress);
+        if (progress >= 1) {
+          focus = null;
+          lastInteraction = time;
+        }
+      } else if (!dragging) {
+        if (Math.abs(velocity) > INERTIA_MIN) {
+          spin += velocity * delta;
+          velocity *= Math.exp(-INERTIA_DECAY * delta);
+          lastInteraction = time;
+        } else if (time - lastInteraction >= AUTO_RESUME_MS) {
+          spin += delta * SPIN_SPEED;
+        }
+      }
+
       prune();
       render();
       frameId = requestAnimationFrame(loop);
@@ -193,7 +238,9 @@ export default function FooterGlobe() {
       el.height = diameter * dpr;
       el.style.width = `${diameter}px`;
       el.style.height = `${diameter}px`;
-      if (reducedMotion) render();
+      // Paint immediately — a background tab pauses the rAF loop, and the
+      // first frame should never wait on it.
+      render();
     }
 
     const observer = new ResizeObserver(resize);
@@ -206,6 +253,54 @@ export default function FooterGlobe() {
       else stop();
     });
     visibility.observe(el);
+
+    // Drag to spin: horizontal drag rotates, vertical drag nudges the tilt.
+    // touch-action: pan-y keeps vertical page scrolling working on touch.
+    function onPointerDown(event: PointerEvent) {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      dragging = true;
+      pointerId = event.pointerId;
+      focus = null;
+      velocity = 0;
+      lastPointer = { x: event.clientX, y: event.clientY };
+      lastMoveTime = performance.now();
+      el.setPointerCapture(event.pointerId);
+      el.classList.add("is-dragging");
+    }
+
+    function onPointerMove(event: PointerEvent) {
+      if (!dragging || event.pointerId !== pointerId) return;
+      const dx = event.clientX - lastPointer.x;
+      const dy = event.clientY - lastPointer.y;
+      lastPointer = { x: event.clientX, y: event.clientY };
+      const radius = Math.max(40, size * 0.46);
+      const dSpin = dx / radius;
+      spin += dSpin;
+      tilt = Math.min(TILT_MAX, Math.max(TILT_MIN, tilt - dy / radius));
+
+      const now = performance.now();
+      const elapsed = (now - lastMoveTime) / 1000;
+      if (elapsed > 0) velocity = 0.75 * velocity + 0.25 * (dSpin / elapsed);
+      lastMoveTime = now;
+
+      // Redraw here too: the rAF loop is paused in background tabs and while
+      // the globe is offscreen, but a drag should always leave a live frame.
+      render();
+    }
+
+    function onPointerEnd(event: PointerEvent) {
+      if (!dragging || event.pointerId !== pointerId) return;
+      dragging = false;
+      pointerId = -1;
+      el.classList.remove("is-dragging");
+      // A gesture that paused before release shouldn't fling the globe.
+      if (performance.now() - lastMoveTime > 120) velocity = 0;
+    }
+
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerEnd);
+    el.addEventListener("pointercancel", onPointerEnd);
 
     const unsubscribe = onClapBeacon((detail) => {
       const override = readClapGeoOverride(window.location.search);
@@ -222,6 +317,9 @@ export default function FooterGlobe() {
           prune();
           render();
         }, STATIC_BEACON_LIFETIME_MS + 100);
+      } else {
+        // Roll the globe so the clap's longitude comes to the front.
+        focusOn(origin.longitude * DEG);
       }
     });
 
@@ -231,6 +329,10 @@ export default function FooterGlobe() {
       stop();
       observer.disconnect();
       visibility.disconnect();
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerEnd);
+      el.removeEventListener("pointercancel", onPointerEnd);
       unsubscribe();
     };
   }, []);
