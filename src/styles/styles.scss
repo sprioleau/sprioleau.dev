@@ -1,6 +1,7 @@
 // Utils
 @use "utils/variables";
 @use "utils/typography";
+
 @use "utils/mixins";
 @use "utils/cursor";
 @use "utils/app";
@@ -14,6 +15,7 @@
 @use "./components/button";
 @use "./components/back-button";
 @use "./components/clap-button";
+@use "./components/footer-globe";
 @use "./components/tooltip";
 @use "./components/action-indicator";
 @use "./components/nav";
