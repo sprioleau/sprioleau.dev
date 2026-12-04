@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { readClapOrigin } from "@/utils/clapBeacon";
+import { hasEdgeConfigWriteCredentials, saveDevClaps } from "@/utils/clapsStore";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -14,6 +15,16 @@ export async function POST(request: NextRequest) {
   // Approximate city-level origin derived by Vercel from the requester's IP.
   // The IP itself is never read or stored.
   const clapOrigin = readClapOrigin(request.headers);
+
+  if (!hasEdgeConfigWriteCredentials()) {
+    // Local dev has no Edge Config credentials; keep the count in memory so
+    // previews round-trip. Production always has credentials and never lands
+    // here — a misconfigured production deploy keeps failing loudly below.
+    if (process.env.NODE_ENV !== "production") {
+      saveDevClaps(newClapsTotal);
+      return Response.json({ data: { clapOrigin }, error: null });
+    }
+  }
 
   const requestOptions = {
     method: "PATCH",
