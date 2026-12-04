@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
+import { emitClapBeacon, type ClapOrigin } from "@/utils/clapBeacon";
 import composeClasses from "@/utils/composeClasses";
 import toastMessage from "@/utils/toastMessage";
 import Clap from "../Icons/Clap";
@@ -10,11 +11,12 @@ type Props = {
   serverClapCount: number;
   clientClapCount: number;
   setClientClapCount: React.Dispatch<React.SetStateAction<number>>;
+  clapOrigin: ClapOrigin | null;
 };
 
 const MAX_CLAP_COUNT = 15;
 
-export default function ClapButton({ serverClapCount, clientClapCount, setClientClapCount }: Props) {
+export default function ClapButton({ serverClapCount, clientClapCount, setClientClapCount, clapOrigin }: Props) {
   const countRef = useRef<HTMLDivElement>(null);
   const [hasSeenToast, setHasSeenToast] = useState(false);
   const persistClaps = useDebouncedCallback(async (newClapsTotal: number) => {
@@ -26,7 +28,12 @@ export default function ClapButton({ serverClapCount, clientClapCount, setClient
         keepalive: true,
       });
       if (!response.ok) throw new Error("Could not save claps");
+      const { data } = await response.json().catch(() => ({ data: null }));
+      // Light the beacon at the clap's origin: prefer the geo the route derived
+      // from Vercel's IP headers, fall back to the server-rendered origin.
+      emitClapBeacon(data?.clapOrigin ?? clapOrigin);
     } catch {
+      emitClapBeacon(clapOrigin);
       toastMessage("Could not save your claps. Please try again.", "claps");
     }
   }, 1500);

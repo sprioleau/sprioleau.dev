@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { type ClapOrigin } from "@/utils/clapBeacon";
 import formatNumber from "@/utils/formatNumber";
 import ClapButton from "../ClapButton";
 import icons from "../Icons";
@@ -10,9 +11,10 @@ type Props = {
   children: ReactNode;
   contributions: number;
   serverClapCount: number;
+  clapOrigin: ClapOrigin | null;
 };
 
-export default function FooterContent({ children, contributions, serverClapCount }: Props) {
+export default function FooterContent({ children, contributions, serverClapCount, clapOrigin }: Props) {
   const [clientClapCount, setClientClapCount] = useState(0);
   const totalClaps = serverClapCount + clientClapCount;
 
@@ -27,6 +29,7 @@ export default function FooterContent({ children, contributions, serverClapCount
         serverClapCount={serverClapCount}
         clientClapCount={clientClapCount}
         setClientClapCount={setClientClapCount}
+        clapOrigin={clapOrigin}
       />
       {children}
       {stats.length > 0 && (

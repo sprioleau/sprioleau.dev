@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readClapOrigin } from "@/utils/clapBeacon";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -9,6 +10,10 @@ export async function POST(request: NextRequest) {
       status: 400,
     });
   }
+
+  // Approximate city-level origin derived by Vercel from the requester's IP.
+  // The IP itself is never read or stored.
+  const clapOrigin = readClapOrigin(request.headers);
 
   const requestOptions = {
     method: "PATCH",
@@ -38,7 +43,7 @@ export async function POST(request: NextRequest) {
       return Response.json({ data: null, error: "Could not save claps" }, { status: 502 });
     }
 
-    return Response.json({ data: await response.json(), error: null });
+    return Response.json({ data: { clapOrigin }, error: null });
   } catch (caughtError) {
     console.error(caughtError);
 
