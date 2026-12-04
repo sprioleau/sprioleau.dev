@@ -1,7 +1,7 @@
 import { fetchContributions } from "@/libs/github";
 import { client, queries } from "@/libs/sanity";
 import { type FooterData } from "@/schemas/types";
-import { readClapOrigin } from "@/utils/clapBeacon";
+import { devDemoOrigin, readClapOrigin } from "@/utils/clapBeacon";
 import getClaps from "@/utils/getClaps";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -17,7 +17,11 @@ export default async function Footer() {
     headers(),
   ]);
   // Vercel IP-derived, city-level geolocation for the clap beacon. No IPs involved.
-  const clapOrigin = readClapOrigin(headerList);
+  // Dev previews don't run on Vercel, so fall back to a demo origin to keep the
+  // beacon and globe roll demonstrable; production passes real headers only.
+  const clapOrigin =
+    readClapOrigin(headerList) ??
+    (process.env.NODE_ENV === "production" ? null : devDemoOrigin());
 
   return (
     <footer className="footer">

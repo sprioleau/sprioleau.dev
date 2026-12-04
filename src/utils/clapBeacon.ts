@@ -47,6 +47,24 @@ export function readClapOrigin(headers: HeaderGetter): ClapOrigin | null {
   };
 }
 
+/**
+ * Dev previews don't run on Vercel, so the IP-derived geo headers never exist
+ * there. Varying demo origins keep the globe roll demonstrable without
+ * touching the production path, which always uses the real headers.
+ */
+const DEV_DEMO_ORIGINS: ClapOrigin[] = [
+  { latitude: 37.7749, longitude: -122.4194, city: "San Francisco (dev demo)" },
+  { latitude: 40.7128, longitude: -74.006, city: "New York (dev demo)" },
+  { latitude: 51.5074, longitude: -0.1278, city: "London (dev demo)" },
+  { latitude: 35.6762, longitude: 139.6503, city: "Tokyo (dev demo)" },
+  { latitude: -23.5505, longitude: -46.6333, city: "São Paulo (dev demo)" },
+  { latitude: -33.8688, longitude: 151.2093, city: "Sydney (dev demo)" },
+];
+
+export function devDemoOrigin(): ClapOrigin {
+  return DEV_DEMO_ORIGINS[Math.floor(Math.random() * DEV_DEMO_ORIGINS.length)];
+}
+
 const BEACON_EVENT = "spdev:clap-beacon";
 
 export type ClapBeaconDetail = ClapOrigin | null;

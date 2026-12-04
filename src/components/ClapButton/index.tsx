@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
-import { emitClapBeacon, type ClapOrigin } from "@/utils/clapBeacon";
+import { emitClapBeacon, readClapGeoOverride, type ClapOrigin } from "@/utils/clapBeacon";
 import composeClasses from "@/utils/composeClasses";
 import toastMessage from "@/utils/toastMessage";
 import Clap from "../Icons/Clap";
@@ -19,6 +19,10 @@ const MAX_CLAP_COUNT = 15;
 export default function ClapButton({ serverClapCount, clientClapCount, setClientClapCount, clapOrigin }: Props) {
   const countRef = useRef<HTMLDivElement>(null);
   const [hasSeenToast, setHasSeenToast] = useState(false);
+  // Optimistic beacon: the globe reacts on the click itself, not after the
+  // debounced save resolves. The server response can still supply an origin
+  // the client didn't have.
+  const emittedOriginRef = useRef(false);
   const persistClaps = useDebouncedCallback(async (newClapsTotal: number) => {
     try {
       const response = await fetch("/claps", {
@@ -29,11 +33,8 @@ export default function ClapButton({ serverClapCount, clientClapCount, setClient
       });
       if (!response.ok) throw new Error("Could not save claps");
       const { data } = await response.json().catch(() => ({ data: null }));
-      // Light the beacon at the clap's origin: prefer the geo the route derived
-      // from Vercel's IP headers, fall back to the server-rendered origin.
-      emitClapBeacon(data?.clapOrigin ?? clapOrigin);
+      if (!emittedOriginRef.current && data?.clapOrigin) emitClapBeacon(data.clapOrigin);
     } catch {
-      emitClapBeacon(clapOrigin);
       toastMessage("Could not save your claps. Please try again.", "claps");
     }
   }, 1500);
@@ -61,6 +62,12 @@ export default function ClapButton({ serverClapCount, clientClapCount, setClient
         { duration: 850, easing: "ease-out" },
       );
     }
+
+    // Roll the globe right away from what the client knows: the test override,
+    // else the origin the server rendered from Vercel's IP headers.
+    const clientOrigin = readClapGeoOverride(window.location.search) ?? clapOrigin;
+    emittedOriginRef.current = Boolean(clientOrigin);
+    if (clientOrigin) emitClapBeacon(clientOrigin);
 
     setClientClapCount(nextCount);
     persistClaps(serverClapCount + nextCount);

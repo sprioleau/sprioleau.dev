@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { readClapOrigin } from "@/utils/clapBeacon";
+import { devDemoOrigin, readClapOrigin } from "@/utils/clapBeacon";
 import { hasEdgeConfigWriteCredentials, saveDevClaps } from "@/utils/clapsStore";
 
 export async function POST(request: NextRequest) {
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     // here — a misconfigured production deploy keeps failing loudly below.
     if (process.env.NODE_ENV !== "production") {
       saveDevClaps(newClapsTotal);
-      return Response.json({ data: { clapOrigin }, error: null });
+      return Response.json({ data: { clapOrigin: clapOrigin ?? devDemoOrigin() }, error: null });
     }
   }
 
