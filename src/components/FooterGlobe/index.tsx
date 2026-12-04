@@ -6,12 +6,16 @@ import { onClapBeacon, readClapGeoOverride, type ClapOrigin } from "@/utils/clap
 
 const DEG = Math.PI / 180;
 const TILT = 0.46; // radians — leans the north pole toward the viewer
-const TILT_MIN = -0.3;
+const TILT_MIN = -0.95; // deep enough to focus southern-hemisphere claps into view
 const TILT_MAX = 1.15;
 const SPIN_SPEED = (Math.PI * 2) / 140; // rad/s — one revolution ≈ 2m20s
 const BEACON_LIFETIME_MS = 3200;
 const STATIC_BEACON_LIFETIME_MS = 4000;
 const FOCUS_DURATION_MS = 1100; // clap rotation — finishes before the beacon peaks
+const MAX_RECENT_DOTS = 100; // history dots kept on the globe
+// Clap focus aims the origin at point.y = 0.4 on the sphere, which lands about
+// a third of the way down the visible (top-half) band.
+const FOCUS_TILT_OFFSET = Math.asin(0.4);
 const AUTO_RESUME_MS = 5000; // idle time after interaction before auto-spin resumes
 const INERTIA_DECAY = 2.5; // per second
 const INERTIA_MIN = 0.02; // rad/s — below this the fling is considered finished
@@ -20,8 +24,15 @@ const GOLD = "255, 196, 0";
 
 type Beacon = { origin: ClapOrigin; startedAt: number; static: boolean };
 
-export default function FooterGlobe() {
+type Props = { recentOrigins?: ClapOrigin[] };
+
+export default function FooterGlobe({ recentOrigins = [] }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const recentRef = useRef<ClapOrigin[]>(recentOrigins);
+
+  useEffect(() => {
+    recentRef.current = recentOrigins;
+  }, [recentOrigins]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -46,11 +57,18 @@ export default function FooterGlobe() {
     let inView = true;
     let frameId = 0;
     let lastTime = 0;
-    let spin = -0.9; // start with the Americas front and center
+    let spin = -0.9; // start with Africa/Europe toward the front
     let tilt = TILT;
     let size = 0;
-    // Clap focus: animates spin along the shortest arc to the clap's longitude.
-    let focus: { from: number; delta: number; startedAt: number } | null = null;
+    // Clap focus: animates spin along the shortest arc to the clap's longitude
+    // and tilt so the origin lands inside the visible top half of the globe.
+    let focus: {
+      fromSpin: number;
+      deltaSpin: number;
+      fromTilt: number;
+      deltaTilt: number;
+      startedAt: number;
+    } | null = null;
     // Drag-to-spin state.
     let dragging = false;
     let pointerId = -1;
@@ -63,11 +81,20 @@ export default function FooterGlobe() {
       return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
     }
 
-    function focusOn(targetSpin: number) {
+    function focusOnOrigin(origin: ClapOrigin) {
       const turn = Math.PI * 2;
-      const delta = (((targetSpin - spin) % turn) + turn * 1.5) % turn - Math.PI;
-      if (Math.abs(delta) < 0.01) return;
-      focus = { from: spin, delta, startedAt: performance.now() };
+      // spin = longitude − π/2 puts the longitude on the front-center meridian.
+      const targetSpin = origin.longitude * DEG - Math.PI / 2;
+      const deltaSpin = (((targetSpin - spin) % turn) + turn * 1.5) % turn - Math.PI;
+      // Tilt so the origin's latitude sits in the visible band, not below the
+      // page-bottom clip.
+      const targetTilt = Math.min(
+        TILT_MAX,
+        Math.max(TILT_MIN, origin.latitude * DEG - FOCUS_TILT_OFFSET)
+      );
+      const deltaTilt = targetTilt - tilt;
+      if (Math.abs(deltaSpin) < 0.01 && Math.abs(deltaTilt) < 0.01) return;
+      focus = { fromSpin: spin, deltaSpin, fromTilt: tilt, deltaTilt, startedAt: performance.now() };
       velocity = 0;
     }
 
@@ -135,8 +162,30 @@ export default function FooterGlobe() {
         ctx.stroke();
       }
 
-      // Light-pillar beacons at clap origins.
+      // Recent clap origins — small pulsing dots, front hemisphere only.
       const now = Date.now();
+      const pulseTime = now / 1000;
+      const visibleRecent = recentRef.current.slice(-MAX_RECENT_DOTS);
+      for (let i = 0; i < visibleRecent.length; i += 1) {
+        const origin = visibleRecent[i];
+        const point = project(origin.longitude * DEG, origin.latitude * DEG, cosSpin, sinSpin);
+        if (point.z <= 0) continue;
+        // Fade toward the silhouette so dots never pop in at the edge.
+        const edgeFade = Math.min(1, point.z * 3);
+        const pulse = reducedMotion ? 0 : Math.sin(pulseTime * 2.2 + i * 1.7);
+        ctx.fillStyle = `rgba(${GOLD}, ${(0.4 + 0.25 * pulse) * edgeFade})`;
+        ctx.beginPath();
+        ctx.arc(
+          center + radius * point.x,
+          center - radius * point.y,
+          2.2 + Math.max(0, pulse) * 1.4,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+
+      // Light-pillar beacons at clap origins.
       for (const beacon of beacons) {
         const point = project(
           beacon.origin.longitude * DEG,
@@ -199,7 +248,9 @@ export default function FooterGlobe() {
 
       if (focus) {
         const progress = Math.min(1, (time - focus.startedAt) / FOCUS_DURATION_MS);
-        spin = focus.from + focus.delta * easeInOutCubic(progress);
+        const eased = easeInOutCubic(progress);
+        spin = focus.fromSpin + focus.deltaSpin * eased;
+        tilt = focus.fromTilt + focus.deltaTilt * eased;
         if (progress >= 1) {
           focus = null;
           lastInteraction = time;
@@ -318,8 +369,9 @@ export default function FooterGlobe() {
           render();
         }, STATIC_BEACON_LIFETIME_MS + 100);
       } else {
-        // Roll the globe so the clap's longitude comes to the front.
-        focusOn(origin.longitude * DEG);
+        // Roll the globe so the clap's region sits front and center in the
+        // visible top half.
+        focusOnOrigin(origin);
       }
     });
 

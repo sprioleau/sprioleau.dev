@@ -1,8 +1,16 @@
 import { fetchContributions } from "@/libs/github";
 import { client, queries } from "@/libs/sanity";
 import { type FooterData } from "@/schemas/types";
-import { devDemoOrigin, readClapOrigin } from "@/utils/clapBeacon";
+import {
+  devDemoOrigin,
+  readClapOrigin,
+  type ClapOrigin,
+} from "@/utils/clapBeacon";
 import getClaps from "@/utils/getClaps";
+import {
+  readDevRecentOrigins,
+  readEdgeConfigRecentOrigins,
+} from "@/utils/clapsStore";
 import { headers } from "next/headers";
 import Link from "next/link";
 import FooterContent from "../FooterContent";
@@ -23,6 +31,20 @@ export default async function Footer() {
     readClapOrigin(headerList) ??
     (process.env.NODE_ENV === "production" ? null : devDemoOrigin());
 
+  // Recent clap origins for the globe's history dots. Dev previews read the
+  // in-memory store; production reads Edge Config and treats a read failure
+  // as an empty history rather than failing the footer render.
+  let recentOrigins: ClapOrigin[] = [];
+  if (process.env.NODE_ENV === "production") {
+    try {
+      recentOrigins = await readEdgeConfigRecentOrigins();
+    } catch (recentError) {
+      console.error("Could not load recent clap origins", recentError);
+    }
+  } else {
+    recentOrigins = readDevRecentOrigins();
+  }
+
   return (
     <footer className="footer">
       <div className="container">
@@ -39,7 +61,7 @@ export default async function Footer() {
         </FooterContent>
         <p className="footer__privacy"><Link href="/privacy" className="shadow-link">Privacy</Link></p>
       </div>
-      <FooterGlobe />
+      <FooterGlobe recentOrigins={recentOrigins} />
     </footer>
   );
 }

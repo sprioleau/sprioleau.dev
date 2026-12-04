@@ -1,6 +1,12 @@
 import { NextRequest } from "next/server";
 import { devDemoOrigin, readClapOrigin } from "@/utils/clapBeacon";
-import { hasEdgeConfigWriteCredentials, saveDevClaps } from "@/utils/clapsStore";
+import {
+  hasEdgeConfigWriteCredentials,
+  MAX_RECENT_CLAP_ORIGINS,
+  readEdgeConfigRecentOrigins,
+  saveDevClaps,
+  saveDevRecentOrigin,
+} from "@/utils/clapsStore";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -22,7 +28,9 @@ export async function POST(request: NextRequest) {
     // here — a misconfigured production deploy keeps failing loudly below.
     if (process.env.NODE_ENV !== "production") {
       saveDevClaps(newClapsTotal);
-      return Response.json({ data: { clapOrigin: clapOrigin ?? devDemoOrigin() }, error: null });
+      const demoOrigin = clapOrigin ?? devDemoOrigin();
+      saveDevRecentOrigin(demoOrigin);
+      return Response.json({ data: { clapOrigin: demoOrigin }, error: null });
     }
   }
 
@@ -52,6 +60,31 @@ export async function POST(request: NextRequest) {
     if (!response.ok) {
       console.error("Edge Config rejected the clap update", response.status);
       return Response.json({ data: null, error: "Could not save claps" }, { status: 502 });
+    }
+
+    // Persist the origin alongside the count so the globe can show recent
+    // claps. A failed origin write must not fail the clap save.
+    if (clapOrigin) {
+      try {
+        const existing = await readEdgeConfigRecentOrigins();
+        const items = [...existing, clapOrigin].slice(-MAX_RECENT_CLAP_ORIGINS);
+        await fetch(
+          `https://api.vercel.com/v1/edge-config/${process.env.EDGE_CONFIG_ID}/items`,
+          {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${process.env.VERCEL_API_TOKEN}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              items: [{ operation: "update", key: "clapOrigins", value: items }],
+            }),
+            next: { revalidate: 0 },
+          }
+        );
+      } catch (originError) {
+        console.error("Could not persist the clap origin", originError);
+      }
     }
 
     return Response.json({ data: { clapOrigin }, error: null });
