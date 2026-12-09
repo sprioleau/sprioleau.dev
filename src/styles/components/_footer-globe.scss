@@ -1,0 +1,25 @@
+// Continent-outline globe sunk into the bottom of the site, cut by the page end.
+
+.footer-globe {
+  --globe-diameter: min(88vw, 560px);
+  // Only the top ~half of the globe is visible; the rest is clipped by the page bottom.
+  height: calc(var(--globe-diameter) * 0.52);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: 2.5rem;
+
+  canvas {
+    display: block;
+    flex: 0 0 auto;
+    // Drag to spin; pan-y keeps vertical page scrolling working on touch.
+    touch-action: pan-y;
+    cursor: grab;
+
+    &.is-dragging {
+      cursor: grabbing;
+    }
+  }
+}
