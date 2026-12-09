@@ -2,8 +2,20 @@ import { capabilityGroups } from "@/portfolio/profile";
 import { homePage, portfolioOwner, SITE_URL } from "@/portfolio/routes";
 
 /* Headshot from the Sanity "about" document; a face photo is what search engines expect for a Person */
-const headshotUrl =
+export const headshotUrl =
   "https://cdn.sanity.io/images/76u9ka0u/production/97d01ddc188c6d6c1e4b33e0e125963a9637c04b-400x400.png";
+
+/* One ImageObject reused as the Person image and the page's primary image so Google gets a single,
+   consistent "this is the preferred thumbnail" signal (see Search Central: "Specify a preferred image") */
+const headshotImage = {
+  "@type": "ImageObject",
+  "@id": `${SITE_URL}/#headshot`,
+  url: headshotUrl,
+  contentUrl: headshotUrl,
+  width: 400,
+  height: 400,
+  caption: `${portfolioOwner.name}, ${portfolioOwner.jobTitle}`,
+};
 
 export const personSchema = {
   "@context": "https://schema.org",
@@ -11,7 +23,7 @@ export const personSchema = {
   "@id": `${SITE_URL}/#person`,
   name: portfolioOwner.name,
   url: SITE_URL,
-  image: headshotUrl,
+  image: headshotImage,
   description: homePage.description,
   jobTitle: portfolioOwner.jobTitle,
   worksFor: { "@type": "Organization", name: "Intuit Mailchimp", url: "https://mailchimp.com" },
@@ -45,5 +57,6 @@ export const profilePageSchema = {
   url: SITE_URL,
   description: homePage.description,
   isPartOf: { "@id": websiteSchema["@id"] },
-  mainEntity: { "@id": personSchema["@id"] },
+  primaryImageOfPage: headshotImage,
+  mainEntity: { "@id": personSchema["@id"], "@type": "Person", name: portfolioOwner.name, image: headshotImage },
 };

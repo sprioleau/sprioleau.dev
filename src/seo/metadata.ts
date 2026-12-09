@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 
 import { portfolioOwner, SITE_URL } from "@/portfolio/routes";
 
+import { headshotUrl } from "./schemas";
+
 const fullName = portfolioOwner.name;
 const keywords = [
   fullName,
@@ -30,6 +32,16 @@ const socialImages = [
   },
 ];
 
+/* Homepage uses the headshot so Google's result thumbnail shows a face instead of the text-heavy card */
+const headshotImages = [
+  {
+    url: headshotUrl,
+    width: 400,
+    height: 400,
+    alt: `${fullName} headshot`,
+  },
+];
+
 export const homepageViewport: Viewport = {
   initialScale: 1,
   width: "device-width",
@@ -49,6 +61,11 @@ export const siteMetadata: Metadata = {
   keywords,
   authors: [{ name: fullName, url: SITE_URL }],
   creator: fullName,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
   formatDetection: {
     email: false,
     address: false,
@@ -67,6 +84,8 @@ export function getPortfolioMetadata({
 }): Metadata {
   const pageTitle = path === "/" ? title : `${title} | ${fullName}`;
   const url = new URL(path, SITE_URL).href;
+  const isHomepage = path === "/";
+  const images = isHomepage ? headshotImages : socialImages;
 
   return {
     title: pageTitle,
@@ -79,13 +98,13 @@ export function getPortfolioMetadata({
       siteName: fullName,
       locale: "en_US",
       type: "website",
-      images: socialImages,
+      images,
     },
     twitter: {
-      card: "summary_large_image",
+      card: isHomepage ? "summary" : "summary_large_image",
       title: pageTitle,
       description,
-      images: socialImages,
+      images,
     },
   };
 }
